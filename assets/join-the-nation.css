@@ -532,6 +532,9 @@
   .onu-club .onu-steps { padding: 32px 0 88px; }
   .onu-club .onu-curve text { font-size: 96px; }
   .onu-club .onu-arches { grid-template-columns: 1fr; gap: 24px; margin-top: -40px; max-width: 420px; margin-left: auto; margin-right: auto; }
+  .onu-club .onu-arch { border-radius: 150px 150px 24px 24px; padding: 48px 28px 38px; }
+  .onu-club .onu-arch__no { width: 62px; height: 62px; font-size: 26px; }
+  .onu-club .onu-arch__title { margin-top: 18px; }
   .onu-club .onu-wall { padding: 88px 0 96px; }
   .onu-club .onu-wall__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .onu-club .onu-wall__item:nth-child(n) { margin-top: 0; }
