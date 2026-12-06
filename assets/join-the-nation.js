@@ -70,6 +70,107 @@
     }
   }
 
+  /* Flip the card over (click, tap, Enter or Space) */
+  if (stage) {
+    var flipCard = stage.querySelector('[data-card]');
+    var flipTimer = null;
+    var flip = function () {
+      var on = !stage.classList.contains('is-flipped');
+      stage.classList.add('is-flipping');
+      stage.classList.toggle('is-flipped', on);
+      flipCard.setAttribute('aria-pressed', on ? 'true' : 'false');
+      clearTimeout(flipTimer);
+      flipTimer = setTimeout(function () { stage.classList.remove('is-flipping'); }, 900);
+    };
+    flipCard.addEventListener('click', flip);
+    flipCard.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+    });
+  }
+
+  /* Spotlight follows the pointer across the hero */
+  var spot = root.querySelector('[data-spotlight]');
+  if (spot && finePointer && !reduce) {
+    var spotFrame = null;
+    spot.addEventListener('pointermove', function (e) {
+      if (spotFrame) return;
+      spotFrame = requestAnimationFrame(function () {
+        spotFrame = null;
+        var r = spot.getBoundingClientRect();
+        spot.style.setProperty('--sx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+        spot.style.setProperty('--sy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+      });
+    });
+  }
+
+  /* Pick your number: roster, card, form, ticket and sticky bar stay in step */
+  var founding = parseInt(root.getAttribute('data-founding'), 10) || 0;
+  var seats = root.querySelectorAll('[data-pick]');
+  var pickSelect = root.querySelector('[data-pick-select]');
+  var foundingRow = root.querySelector('[data-founding-row]');
+  var meterDots = root.querySelectorAll('.onu-meter span');
+  var ctaLabels = root.querySelectorAll('[data-cta-label]');
+  ctaLabels.forEach(function (el) { el.setAttribute('data-orig', el.textContent); });
+  var chosen = null;
+  var choose = function (num, fromSelect) {
+    chosen = num;
+    root.querySelectorAll('[data-card-no]').forEach(function (el) {
+      el.textContent = num || '';
+      el.classList.toggle('has-no', !!num);
+      el.classList.toggle('onu-foil', !!num);
+    });
+    root.querySelectorAll('[data-card-no-text]').forEach(function (el) {
+      el.textContent = num || 'any open';
+      var box = el.closest('.onu-dock__no');
+      if (box && num) { box.classList.remove('is-bump'); void box.offsetWidth; box.classList.add('is-bump'); }
+    });
+    seats.forEach(function (btn) {
+      var li = btn.closest('.onu-seat');
+      var state = li.querySelector('.onu-seat__state');
+      var on = btn.getAttribute('data-pick') === num;
+      li.classList.toggle('is-chosen', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (state) state.textContent = on ? 'Your pick' : state.getAttribute('data-state');
+    });
+    meterDots.forEach(function (dot, i) { dot.classList.toggle('is-chosen', !!num && i + 1 === parseInt(num, 10)); });
+    if (foundingRow) foundingRow.hidden = !(num && parseInt(num, 10) <= founding);
+    if (pickSelect && !fromSelect) pickSelect.value = num || 'Any open number';
+    ctaLabels.forEach(function (el) {
+      el.textContent = num ? 'Request Nº ' + num : el.getAttribute('data-orig');
+    });
+  };
+  seats.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var num = btn.getAttribute('data-pick');
+      choose(chosen === num ? null : num);
+    });
+  });
+  if (pickSelect) {
+    pickSelect.addEventListener('change', function () {
+      var v = pickSelect.value;
+      choose(/^\d+$/.test(v) ? v : null, true);
+    });
+  }
+
+  /* Sticky request bar: shows after the hero, hides at the request form */
+  var dock = root.querySelector('[data-dock]');
+  var heroEl = root.querySelector('.onu-hero');
+  var applyEl = root.querySelector('#onu-apply');
+  if (dock && heroEl && hasIO) {
+    var pastHero = false, atApply = false;
+    var sync = function () { dock.classList.toggle('is-on', pastHero && !atApply); };
+    new IntersectionObserver(function (entries) {
+      pastHero = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
+      sync();
+    }).observe(heroEl);
+    if (applyEl) {
+      new IntersectionObserver(function (entries) {
+        atApply = entries[0].isIntersecting;
+        sync();
+      }, { rootMargin: '0px 0px -20% 0px' }).observe(applyEl);
+    }
+  }
+
   /* Carousel arrows */
   root.querySelectorAll('[data-carousel]').forEach(function (wrap) {
     var track = wrap.querySelector('[data-track]');
@@ -92,6 +193,28 @@
     track.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     update();
+  });
+
+  /* Gallery filter by event name */
+  root.querySelectorAll('[data-gallery]').forEach(function (gal) {
+    var chips = gal.querySelectorAll('[data-filter]');
+    var items = gal.querySelectorAll('.onu-moment');
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var f = chip.getAttribute('data-filter');
+        chips.forEach(function (c) {
+          var on = c === chip;
+          c.classList.toggle('is-on', on);
+          c.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        items.forEach(function (it) {
+          var show = f === 'all' || it.getAttribute('data-event') === f;
+          it.classList.toggle('is-hidden', !show);
+          it.classList.remove('is-pop');
+          if (show && !reduce) { void it.offsetWidth; it.classList.add('is-pop', 'is-in'); }
+        });
+      });
+    });
   });
 
   /* Curved headings drift along their arc */
