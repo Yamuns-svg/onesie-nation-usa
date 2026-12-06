@@ -1,0 +1,25 @@
+{%- comment -%} Hand-drawn style line icons for Join The Nation. Param: name. {%- endcomment -%}
+<svg class="onu-icon__svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {%- case name -%}
+    {%- when 'ticket' -%}
+      <path d="M10 20h44v8a4 4 0 0 0 0 8v8H10v-8a4 4 0 0 0 0-8z"/><path d="M41 21v22" stroke-dasharray="3 4"/><path d="M24 26l2.3 4.6 5 .7-3.6 3.5.9 5-4.6-2.4-4.6 2.4.9-5-3.6-3.5 5-.7z"/>
+    {%- when 'gift' -%}
+      <rect x="12" y="29" width="40" height="25" rx="2"/><rect x="9" y="21" width="46" height="8" rx="2"/><path d="M32 21v33"/><path d="M32 21c-4-8-14-10-14-4 0 4 8 4 14 4zM32 21c4-8 14-10 14-4 0 4-8 4-14 4z"/>
+    {%- when 'hanger' -%}
+      <path d="M32 24v-4a5 5 0 1 1 5-5"/><path d="M32 24L9 41c-3 2-2 5 2 5h42c4 0 5-3 2-5z"/>
+    {%- when 'warehouse' -%}
+      <path d="M8 28L32 12l24 16v26H8z"/><rect x="20" y="34" width="24" height="20"/><path d="M20 40h24M20 46h24"/>
+    {%- when 'tote' -%}
+      <path d="M14 25h36l-4 29H18z"/><path d="M24 25v-5a8 8 0 0 1 16 0v5"/><path d="M26 38c2 3 10 3 12 0"/>
+    {%- when 'bottle' -%}
+      <rect x="24" y="8" width="16" height="7" rx="2"/><path d="M26 15v5c-5 2-8 6-8 11v19a6 6 0 0 0 6 6h16a6 6 0 0 0 6-6V31c0-5-3-9-8-11v-5"/><path d="M18 36h28"/>
+    {%- when 'tee' -%}
+      <path d="M24 10l-14 7 5 11 6-3v29h22V25l6 3 5-11-14-7c-1 4-4 6-8 6s-7-2-8-6z"/>
+    {%- when 'sparkle' -%}
+      <path d="M30 8c2 12 6 16 18 18-12 2-16 6-18 18-2-12-6-16-18-18 12-2 16-6 18-18z"/><path d="M49 42c.8 4 2 5.2 6 6-4 .8-5.2 2-6 6-.8-4-2-5.2-6-6 4-.8 5.2-2 6-6z"/>
+    {%- when 'chat' -%}
+      <path d="M10 14h44v28H30l-10 9v-9H10z"/><path d="M20 25h24M20 32h16"/>
+    {%- else -%}
+      <rect x="8" y="16" width="48" height="32" rx="5"/><path d="M8 26h48"/><rect x="14" y="33" width="12" height="9" rx="2"/><path d="M34 37h16M34 42h10"/>
+  {%- endcase -%}
+</svg>

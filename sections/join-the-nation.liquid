@@ -1,69 +1,183 @@
 {%- comment -%}
   Join The Nation: private members club page.
-  Styles: assets/join-the-nation.css. Every line of copy is editable in the theme editor.
+  Styles: assets/join-the-nation.css. Motion: assets/join-the-nation.js (card tilt and shimmer, reveals, carousel, curved text).
+  Every line of copy and every photo is editable in the theme editor. Empty photo slots borrow store product photos.
   "Spots taken" drives the roster and the "X of 20 still open" line, so keep it current as members join.
 {%- endcomment -%}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Courier+Prime:wght@400;700&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap">
 {{ 'join-the-nation.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'join-the-nation.js' | asset_url }}" defer></script>
 
-{%- assign total = section.settings.spots_total -%}
-{%- assign founding = section.settings.spots_founding -%}
-{%- assign taken = section.settings.spots_taken -%}
-{%- if taken > total -%}{%- assign taken = total -%}{%- endif -%}
-{%- assign open = total | minus: taken -%}
+{%- liquid
+  assign total = section.settings.spots_total
+  assign founding = section.settings.spots_founding
+  assign taken = section.settings.spots_taken
+  if taken > total
+    assign taken = total
+  endif
+  assign open = total | minus: taken
+  assign cta = section.settings.cta_link | default: '/pages/contact-us'
+  assign ig_url = section.settings.instagram_url | default: 'https://www.instagram.com/onesienationusa'
+  assign ig_handle = section.settings.instagram_handle | default: '@onesienationusa'
+  assign pool = collections.all.products | map: 'featured_image' | compact
+  assign marquee_items = section.settings.marquee_text | split: '|'
+-%}
 
-<div class="onu-club">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <filter id="onu-wobble"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
+</svg>
 
+<div class="onu-club" data-onu-club>
+
+  {%- comment -%} Hero {%- endcomment -%}
   <section class="onu-hero">
+    <div class="onu-hero__bg" aria-hidden="true">
+      {% render 'onu-photo', image: section.settings.hero_image, pool: pool, n: 0, width: 2000, sizes: '100vw', eager: true %}
+    </div>
     <div class="onu-wrap onu-hero__grid">
       <div class="onu-hero__copy">
-        <h1 class="onu-display onu-hero__title">{{ section.settings.title | escape }}</h1>
-        <p class="onu-hero__lede">{{ section.settings.lede | escape }}</p>
-        <p class="onu-hero__count">
+        <p class="onu-eyebrow onu-rise" style="--d:0">{{ section.settings.eyebrow | escape }}</p>
+        <h1 class="onu-display onu-hero__title onu-rise" style="--d:1">{{ section.settings.title | escape }}</h1>
+        <p class="onu-hero__lede onu-rise" style="--d:2">{{ section.settings.lede | escape }}</p>
+        <p class="onu-hero__count onu-rise" style="--d:3">
+          <span class="onu-pulse" aria-hidden="true"></span>
           {%- if open > 0 -%}
             {{ open }} of {{ total }} memberships still open.
           {%- else -%}
             All {{ total }} memberships are taken. Message us to join the waitlist.
           {%- endif -%}
         </p>
-        <div class="onu-hero__actions">
-          <a class="onu-btn" href="{{ section.settings.cta_link | default: '/pages/contact-us' }}">{{ section.settings.cta_label | escape }}</a>
+        <div class="onu-hero__actions onu-rise" style="--d:4">
+          <a class="onu-btn" href="{{ cta }}"><span>{{ section.settings.cta_label | escape }}</span></a>
           <p class="onu-hero__price">{{ section.settings.price | escape }}</p>
         </div>
         {%- if section.settings.note != blank -%}
-          <p class="onu-hero__note">{{ section.settings.note | escape }}</p>
+          <p class="onu-hero__note onu-rise" style="--d:5">{{ section.settings.note | escape }}</p>
         {%- endif -%}
       </div>
 
-      <div class="onu-card-stage" aria-hidden="true">
-        <div class="onu-card">
-          <div class="onu-card__frame"></div>
-          <div class="onu-card__top">
-            <span class="onu-card__brand">Onesie Nation USA</span>
-            <span class="onu-card__seal">ONU</span>
+      <div class="onu-card-stage" data-tilt aria-hidden="true">
+        <div class="onu-card-float">
+          <div class="onu-card">
+            <div class="onu-card__frame"></div>
+            <div class="onu-card__top">
+              <span class="onu-card__brand">Onesie Nation USA</span>
+              <span class="onu-card__seal">ONU</span>
+            </div>
+            <div class="onu-card__script onu-foil">The Nation</div>
+            <div class="onu-card__bottom">
+              <span class="onu-card__label">Private member</span>
+              <span class="onu-card__no"><span class="onu-foil">N&ordm;</span><span class="onu-card__blank"></span><span class="onu-foil">of {{ total }}</span></span>
+            </div>
+            <div class="onu-card__holo"></div>
+            <div class="onu-card__glare"></div>
+            <div class="onu-card__sheen"></div>
           </div>
-          <div class="onu-card__script onu-foil">The Nation</div>
-          <div class="onu-card__bottom">
-            <span class="onu-card__label">Private member</span>
-            <span class="onu-card__no"><span class="onu-foil">N&ordm;</span><span class="onu-card__blank"></span><span class="onu-foil">of {{ total }}</span></span>
-          </div>
-          <div class="onu-card__sheen"></div>
         </div>
+        <div class="onu-card-shadow"></div>
+        <p class="onu-card-hint">Move over the card</p>
       </div>
     </div>
   </section>
 
+  {%- comment -%} Marquee {%- endcomment -%}
+  {%- if marquee_items.size > 0 -%}
+    <div class="onu-marquee" aria-label="{{ section.settings.marquee_text | replace: '|', ', ' | escape }}">
+      <div class="onu-marquee__track" aria-hidden="true">
+        {%- for g in (1..2) -%}
+          <div class="onu-marquee__group">
+            {%- for item in marquee_items -%}
+              <span class="onu-marquee__item">{{ item | strip | escape }}</span><span class="onu-marquee__star">&#10022;</span>
+            {%- endfor -%}
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- comment -%} Introduction {%- endcomment -%}
+  <section class="onu-intro">
+    <div class="onu-wrap onu-intro__grid">
+      <div class="onu-intro__art" data-reveal>
+        <figure class="onu-frame">
+          <span class="onu-tape" aria-hidden="true"></span>
+          <div class="onu-frame__oval">
+            {% render 'onu-photo', image: section.settings.intro_image, pool: pool, n: 1, width: 900, sizes: '(max-width: 960px) 80vw, 420px' %}
+          </div>
+        </figure>
+        <span class="onu-sticker" aria-hidden="true">Only<br>{{ total }}</span>
+      </div>
+      <div class="onu-intro__copy" data-reveal style="--d:1">
+        <h2 class="onu-display onu-h2">{{ section.settings.intro_title | escape }}</h2>
+        <p class="onu-intro__text">{{ section.settings.intro_text | escape }}</p>
+        <a class="onu-btn onu-btn--ghost" href="{{ cta }}"><span>{{ section.settings.cta_label | escape }}</span></a>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} Privileges at a glance {%- endcomment -%}
+  <section class="onu-icons">
+    <div class="onu-wrap">
+      <h2 class="onu-eyebrow onu-icons__title" data-reveal>{{ section.settings.privileges_title | escape }}</h2>
+      <ul class="onu-icons__row">
+        {%- assign perk_no = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'perk' -%}
+            <li class="onu-icons__item" data-reveal style="--d:{{ perk_no }}" {{ block.shopify_attributes }}>
+              <div class="onu-icon">
+                <span class="onu-icon__art">{% render 'onu-icon', name: block.settings.icon %}</span>
+                <h3 class="onu-icon__title">{{ block.settings.title | escape }}</h3>
+                {%- if block.settings.text != blank -%}<p class="onu-icon__text">{{ block.settings.text | escape }}</p>{%- endif -%}
+              </div>
+            </li>
+            {%- assign perk_no = perk_no | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+    <div class="onu-scallop" aria-hidden="true"></div>
+  </section>
+
+  {%- comment -%} Members' goods carousel {%- endcomment -%}
+  <section class="onu-looks" data-carousel>
+    <div class="onu-wrap onu-looks__head">
+      <h2 class="onu-display onu-h2" data-reveal>{{ section.settings.looks_title | escape }}</h2>
+      <div class="onu-arrows">
+        <button type="button" class="onu-arrow" data-prev aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="onu-arrow" data-next aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+    <div class="onu-looks__track" data-track>
+      {%- assign look_no = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'look' -%}
+          {%- assign pick = look_no | plus: 2 -%}
+          <article class="onu-look" data-reveal style="--d:{{ look_no | modulo: 4 }}" {{ block.shopify_attributes }}>
+            <div class="onu-look__img">
+              {% render 'onu-photo', image: block.settings.image, pool: pool, n: pick, width: 720, sizes: '(max-width: 600px) 78vw, 340px' %}
+              {%- if block.settings.tag != blank -%}<span class="onu-look__tag">{{ block.settings.tag | escape }}</span>{%- endif -%}
+            </div>
+            <h3 class="onu-display onu-look__title">{{ block.settings.title | escape }}</h3>
+            <p class="onu-look__text">{{ block.settings.text | escape }}</p>
+          </article>
+          {%- assign look_no = look_no | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </section>
+
+  {%- comment -%} Roster {%- endcomment -%}
   <section class="onu-roster">
     <div class="onu-wrap">
       <div class="onu-roster__head">
-        <h2 class="onu-display onu-h2">{{ section.settings.roster_title | escape }}</h2>
-        <p class="onu-roster__text">{{ section.settings.roster_text | escape }}</p>
+        <h2 class="onu-display onu-h2" data-reveal>{{ section.settings.roster_title | escape }}</h2>
+        <p class="onu-roster__text" data-reveal style="--d:1">{{ section.settings.roster_text | escape }}</p>
       </div>
       <ol class="onu-roster__grid" aria-label="Member numbers 1 to {{ total }}">
         {%- for i in (1..total) -%}
-          <li class="onu-seat{% if i <= founding %} is-founding{% endif %}{% if i <= taken %} is-taken{% endif %}">
+          <li class="onu-seat{% if i <= founding %} is-founding{% endif %}{% if i <= taken %} is-taken{% endif %}" data-reveal style="--d:{{ i | minus: 1 | modulo: 10 }}">
             <span class="onu-seat__no">{% if i < 10 %}0{% endif %}{{ i }}</span>
             <span class="onu-seat__state">{% if i <= taken %}Taken{% elsif i <= founding %}Founding{% else %}Open{% endif %}</span>
           </li>
@@ -73,68 +187,132 @@
     </div>
   </section>
 
-  <section class="onu-privileges">
-    <div class="onu-wrap onu-privileges__grid">
-      <div class="onu-privileges__feature">
-        <h2 class="onu-display onu-h2">{{ section.settings.privileges_title | escape }}</h2>
-        <div class="onu-feature">
-          <h3 class="onu-display onu-feature__title">{{ section.settings.feature_title | escape }}</h3>
-          <p class="onu-feature__text">{{ section.settings.feature_text | escape }}</p>
-        </div>
-      </div>
-      <ul class="onu-perks">
-        {%- for block in section.blocks -%}
-          {%- if block.type == 'perk' -%}
-            <li class="onu-perk" {{ block.shopify_attributes }}>
-              <h3 class="onu-display onu-perk__title">{{ block.settings.title | escape }}</h3>
-              <p class="onu-perk__text">{{ block.settings.text | escape }}</p>
-            </li>
-          {%- endif -%}
-        {%- endfor -%}
-      </ul>
+  {%- comment -%} Feature split {%- endcomment -%}
+  <section class="onu-feature">
+    <div class="onu-feature__img">
+      {% render 'onu-photo', image: section.settings.feature_image, pool: pool, n: 7, width: 1400, sizes: '(max-width: 960px) 100vw, 50vw' %}
+    </div>
+    <div class="onu-feature__copy" data-reveal>
+      <p class="onu-eyebrow">{{ section.settings.feature_title | escape }}</p>
+      <p class="onu-display onu-feature__quote">&ldquo;{{ section.settings.feature_quote | escape }}&rdquo;</p>
+      <p class="onu-feature__text">{{ section.settings.feature_text | escape }}</p>
     </div>
   </section>
 
+  {%- comment -%} Steps: curved title over arch cards {%- endcomment -%}
   <section class="onu-steps">
+    <h2 class="onu-sr">{{ section.settings.steps_title | escape }}</h2>
+    <div class="onu-curve onu-curve--steps" aria-hidden="true">
+      <svg viewBox="0 0 1400 260" preserveAspectRatio="xMidYMid meet" data-curve data-speed="34">
+        <path id="onu-arc-steps" d="M -200 250 Q 700 -70 1600 250" fill="none"/>
+        <text><textPath href="#onu-arc-steps" startOffset="0">{%- for r in (1..8) -%}{{ section.settings.steps_title | escape }}&nbsp;&#10022;&nbsp;{%- endfor -%}</textPath></text>
+      </svg>
+    </div>
     <div class="onu-wrap">
-      <h2 class="onu-display onu-h2">{{ section.settings.steps_title | escape }}</h2>
-      <ol class="onu-steps__list">
+      <ol class="onu-arches">
         {%- assign step_no = 0 -%}
         {%- for block in section.blocks -%}
           {%- if block.type == 'step' -%}
             {%- assign step_no = step_no | plus: 1 -%}
-            <li class="onu-step" {{ block.shopify_attributes }}>
-              <span class="onu-display onu-step__no">{% case step_no %}{% when 1 %}I{% when 2 %}II{% when 3 %}III{% when 4 %}IV{% else %}V{% endcase %}</span>
-              <h3 class="onu-step__title">{{ block.settings.title | escape }}</h3>
-              <p class="onu-step__text">{{ block.settings.text | escape }}</p>
+            <li class="onu-arches__item" data-reveal style="--d:{{ step_no | minus: 1 }}" {{ block.shopify_attributes }}>
+              <div class="onu-arch">
+                <span class="onu-display onu-arch__no">{% case step_no %}{% when 1 %}I{% when 2 %}II{% when 3 %}III{% when 4 %}IV{% else %}V{% endcase %}</span>
+                <h3 class="onu-arch__title">{{ block.settings.title | escape }}</h3>
+                <p class="onu-arch__text">{{ block.settings.text | escape }}</p>
+              </div>
             </li>
           {%- endif -%}
         {%- endfor -%}
       </ol>
+      <p class="onu-steps__cta" data-reveal><a class="onu-btn onu-btn--wine" href="{{ cta }}"><span>{{ section.settings.cta_label | escape }}</span></a></p>
     </div>
   </section>
 
-  <section class="onu-faq">
-    <div class="onu-wrap onu-faq__wrap">
-      <h2 class="onu-display onu-h2">{{ section.settings.faq_title | escape }}</h2>
-      <div class="onu-faq__list">
+  {%- comment -%} Questions wall {%- endcomment -%}
+  <section class="onu-wall">
+    <div class="onu-wall__stripes" aria-hidden="true"></div>
+    <div class="onu-wrap">
+      <h2 class="onu-wall__title" data-reveal><span class="onu-display">{{ section.settings.faq_title | escape }}</span></h2>
+      <div class="onu-wall__grid">
+        {%- assign faq_no = 0 -%}
         {%- for block in section.blocks -%}
           {%- if block.type == 'faq' -%}
-            <details class="onu-faq__item" {{ block.shopify_attributes }}>
-              <summary>{{ block.settings.question | escape }}</summary>
-              <div class="onu-faq__answer">{{ block.settings.answer }}</div>
-            </details>
+            {%- assign faq_no = faq_no | plus: 1 -%}
+            <div class="onu-wall__item" data-reveal style="--d:{{ faq_no | modulo: 3 }}" {{ block.shopify_attributes }}>
+              <details class="onu-bubble">
+                {%- if faq_no == 1 or faq_no == 4 -%}
+                  <svg class="onu-bow" viewBox="0 0 60 40" aria-hidden="true"><path d="M30 20C22 10 8 6 8 16s14 10 22 4zm0 0c8-10 22-14 22-4s-14 10-22 4z" fill="#F4E2B8" stroke="#9A7637" stroke-width="1.5"/><path d="M30 21l-8 16M30 21l8 16" stroke="#C9A66B" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="20" r="4.5" fill="#C9A66B"/></svg>
+                {%- endif -%}
+                <summary>{{ block.settings.question | escape }}</summary>
+                <div class="onu-bubble__answer">{{ block.settings.answer }}</div>
+              </details>
+            </div>
+            {%- if faq_no == 1 -%}
+              <div class="onu-wall__item" data-reveal style="--d:1">
+                <figure class="onu-snap onu-snap--round">{% render 'onu-photo', image: section.settings.wall_image_1, pool: pool, n: 8, width: 600, sizes: '300px' %}</figure>
+              </div>
+            {%- elsif faq_no == 3 -%}
+              <div class="onu-wall__item" data-reveal style="--d:2">
+                <figure class="onu-snap">{% render 'onu-photo', image: section.settings.wall_image_2, pool: pool, n: 9, width: 600, sizes: '300px' %}<span class="onu-tape onu-tape--small" aria-hidden="true"></span></figure>
+              </div>
+            {%- endif -%}
           {%- endif -%}
         {%- endfor -%}
       </div>
     </div>
   </section>
 
+  {%- comment -%} Closing {%- endcomment -%}
   <section class="onu-closing">
+    <div class="onu-wrap onu-closing__grid">
+      <div class="onu-closing__art" data-reveal>
+        <figure class="onu-polaroid">
+          <span class="onu-tape onu-tape--wine" aria-hidden="true"></span>
+          <div class="onu-polaroid__img">
+            {% render 'onu-photo', image: section.settings.closing_image, pool: pool, n: 10, width: 900, sizes: '(max-width: 960px) 80vw, 400px' %}
+          </div>
+        </figure>
+      </div>
+      <div class="onu-closing__copy" data-reveal style="--d:1">
+        <h2 class="onu-display onu-closing__title">{{ section.settings.closing_title | escape }}</h2>
+        <p class="onu-closing__text">{{ section.settings.closing_text | escape }}</p>
+        <p class="onu-closing__count">{{ open }} of {{ total }} still open</p>
+        <a class="onu-btn" href="{{ cta }}"><span>{{ section.settings.cta_label | escape }}</span></a>
+      </div>
+    </div>
+  </section>
+
+  {%- comment -%} Instagram {%- endcomment -%}
+  <section class="onu-insta">
+    <div class="onu-curve onu-curve--insta" aria-hidden="true">
+      <svg viewBox="0 0 1400 260" preserveAspectRatio="xMidYMid meet" data-curve data-speed="-30">
+        <path id="onu-arc-insta" d="M -200 230 Q 700 -50 1600 230" fill="none"/>
+        <text><textPath href="#onu-arc-insta" startOffset="0">{%- for r in (1..8) -%}{{ section.settings.instagram_title | escape }}&nbsp;&#10022;&nbsp;{%- endfor -%}</textPath></text>
+      </svg>
+    </div>
     <div class="onu-wrap">
-      <h2 class="onu-display onu-closing__title">{{ section.settings.closing_title | escape }}</h2>
-      <p class="onu-closing__text">{{ section.settings.closing_text | escape }}</p>
-      <a class="onu-btn" href="{{ section.settings.cta_link | default: '/pages/contact-us' }}">{{ section.settings.cta_label | escape }}</a>
+      <h2 class="onu-sr">{{ section.settings.instagram_title | escape }}</h2>
+      <div class="onu-insta__grid">
+        {%- for k in (1..4) -%}
+          {%- liquid
+            case k
+              when 1
+                assign ig_img = section.settings.insta_image_1
+              when 2
+                assign ig_img = section.settings.insta_image_2
+              when 3
+                assign ig_img = section.settings.insta_image_3
+              else
+                assign ig_img = section.settings.insta_image_4
+            endcase
+            assign pick = k | plus: 10
+          -%}
+          <a class="onu-insta__tile" href="{{ ig_url }}" target="_blank" rel="noopener" data-reveal style="--d:{{ k | minus: 1 }}" aria-label="{{ ig_handle | escape }} on Instagram">
+            {% render 'onu-photo', image: ig_img, pool: pool, n: pick, width: 600, sizes: '(max-width: 600px) 50vw, 25vw' %}
+          </a>
+        {%- endfor -%}
+      </div>
+      <p class="onu-insta__cta"><a href="{{ ig_url }}" target="_blank" rel="noopener">{{ ig_handle | escape }} &rarr;</a></p>
     </div>
   </section>
 
@@ -143,14 +321,16 @@
 {% schema %}
 {
   "name": "Join The Nation",
-  "max_blocks": 30,
+  "max_blocks": 40,
   "settings": [
     { "type": "header", "content": "Membership spots" },
     { "type": "range", "id": "spots_total", "label": "Total memberships", "min": 10, "max": 40, "step": 1, "default": 20 },
     { "type": "range", "id": "spots_founding", "label": "Founding members (get 15% off)", "min": 0, "max": 20, "step": 1, "default": 10 },
-    { "type": "range", "id": "spots_taken", "label": "Spots taken so far", "info": "Update this as members join. It fills the roster and the 'still open' line.", "min": 0, "max": 40, "step": 1, "default": 0 },
+    { "type": "range", "id": "spots_taken", "label": "Spots taken so far", "info": "Update this as members join. It fills the roster and the 'still open' lines.", "min": 0, "max": 40, "step": 1, "default": 0 },
 
     { "type": "header", "content": "Hero" },
+    { "type": "image_picker", "id": "hero_image", "label": "Background photo", "info": "Shown softly behind the burgundy. Wide photos work best." },
+    { "type": "text", "id": "eyebrow", "label": "Small line above the headline", "default": "Onesie Nation USA · Private members club" },
     { "type": "text", "id": "title", "label": "Headline", "default": "Join The Nation" },
     { "type": "textarea", "id": "lede", "label": "Introduction", "default": "A private members club, limited to twenty. Members-only outfits, a card with your own member number, and first entry to every Onesie Nation event." },
     { "type": "text", "id": "price", "label": "Price line", "default": "$79.99 a month. Cancel anytime." },
@@ -158,30 +338,77 @@
     { "type": "url", "id": "cta_link", "label": "Button link", "info": "Leave empty to send people to the Contact Us page." },
     { "type": "textarea", "id": "note", "label": "Note under the button", "default": "Send us a message with \"Join The Nation\" and the email you shop with. We'll confirm your number." },
 
+    { "type": "header", "content": "Scrolling banner" },
+    { "type": "text", "id": "marquee_text", "label": "Banner lines", "info": "Separate each line with |", "default": "Only twenty memberships|Founding ten get 15% off every order|Members-only outfits|First entry to every event|Request yours while it's open" },
+
+    { "type": "header", "content": "Introduction" },
+    { "type": "image_picker", "id": "intro_image", "label": "Photo in the striped frame" },
+    { "type": "text", "id": "intro_title", "label": "Heading", "default": "Your seat in The Nation is waiting" },
+    { "type": "textarea", "id": "intro_text", "label": "Text", "default": "The Nation is Onesie Nation's private members club. Twenty members get outfits nobody else can buy, first entry to every event, and a card with their own number on it." },
+
+    { "type": "header", "content": "Privileges and members' goods" },
+    { "type": "text", "id": "privileges_title", "label": "Privileges heading", "default": "The privileges" },
+    { "type": "text", "id": "looks_title", "label": "Members' goods heading", "default": "Only members wear it" },
+
     { "type": "header", "content": "Roster" },
     { "type": "text", "id": "roster_title", "label": "Heading", "default": "Twenty memberships. That's all." },
     { "type": "textarea", "id": "roster_text", "label": "Text", "default": "Every member is given a number. Numbers 01 to 10 are the founding members, and each receives a private code for 15% off every order." },
     { "type": "text", "id": "founding_text", "label": "Founding key", "default": "Founding member: 15% off every order" },
 
-    { "type": "header", "content": "Privileges" },
-    { "type": "text", "id": "privileges_title", "label": "Heading", "default": "The privileges" },
-    { "type": "text", "id": "feature_title", "label": "Featured privilege", "default": "Members-only outfits" },
-    { "type": "textarea", "id": "feature_text", "label": "Featured privilege text", "default": "Pieces made for The Nation and never sold in the shop. If you see one out in the world, it's on a member." },
+    { "type": "header", "content": "Featured privilege" },
+    { "type": "image_picker", "id": "feature_image", "label": "Photo" },
+    { "type": "text", "id": "feature_title", "label": "Small heading", "default": "Members-only outfits" },
+    { "type": "textarea", "id": "feature_quote", "label": "Large line", "default": "If you see one out in the world, it's on a member." },
+    { "type": "textarea", "id": "feature_text", "label": "Text", "default": "Pieces made for The Nation and never sold in the shop." },
 
     { "type": "header", "content": "Steps and questions" },
-    { "type": "text", "id": "steps_title", "label": "Steps heading", "default": "How membership works" },
+    { "type": "text", "id": "steps_title", "label": "Curved steps heading", "default": "Join The Nation" },
     { "type": "text", "id": "faq_title", "label": "Questions heading", "default": "Questions" },
+    { "type": "image_picker", "id": "wall_image_1", "label": "Questions photo 1 (round)" },
+    { "type": "image_picker", "id": "wall_image_2", "label": "Questions photo 2 (taped)" },
 
     { "type": "header", "content": "Closing" },
+    { "type": "image_picker", "id": "closing_image", "label": "Photo in the taped frame" },
     { "type": "text", "id": "closing_title", "label": "Heading", "default": "The door closes at twenty." },
-    { "type": "textarea", "id": "closing_text", "label": "Text", "default": "When the last number is taken, membership closes. Request yours while it's open." }
+    { "type": "textarea", "id": "closing_text", "label": "Text", "default": "When the last number is taken, membership closes. Request yours while it's open." },
+
+    { "type": "header", "content": "Instagram" },
+    { "type": "text", "id": "instagram_title", "label": "Curved heading", "default": "Follow @onesienationusa" },
+    { "type": "text", "id": "instagram_handle", "label": "Handle", "default": "@onesienationusa" },
+    { "type": "url", "id": "instagram_url", "label": "Instagram link", "info": "Leave empty to use instagram.com/onesienationusa." },
+    { "type": "image_picker", "id": "insta_image_1", "label": "Photo 1" },
+    { "type": "image_picker", "id": "insta_image_2", "label": "Photo 2" },
+    { "type": "image_picker", "id": "insta_image_3", "label": "Photo 3" },
+    { "type": "image_picker", "id": "insta_image_4", "label": "Photo 4" }
   ],
   "blocks": [
     {
       "type": "perk",
       "name": "Privilege",
       "settings": [
+        { "type": "select", "id": "icon", "label": "Icon", "default": "card", "options": [
+          { "value": "card", "label": "Member card" },
+          { "value": "ticket", "label": "Ticket" },
+          { "value": "gift", "label": "Gift" },
+          { "value": "sparkle", "label": "Sparkle" },
+          { "value": "warehouse", "label": "Warehouse" },
+          { "value": "tote", "label": "Tote bag" },
+          { "value": "tee", "label": "T-shirt" },
+          { "value": "bottle", "label": "Water bottle" },
+          { "value": "hanger", "label": "Hanger" },
+          { "value": "chat", "label": "Chat" }
+        ] },
         { "type": "text", "id": "title", "label": "Privilege", "default": "Privilege" },
+        { "type": "textarea", "id": "text", "label": "Description" }
+      ]
+    },
+    {
+      "type": "look",
+      "name": "Members' item",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Photo" },
+        { "type": "text", "id": "tag", "label": "Tag", "default": "Members only" },
+        { "type": "text", "id": "title", "label": "Name", "default": "Item" },
         { "type": "textarea", "id": "text", "label": "Description" }
       ]
     },
@@ -204,12 +431,17 @@
   ],
   "default": {
     "blocks": [
-      { "type": "perk", "settings": { "title": "Your member card", "text": "A personal card carrying your own member number." } },
-      { "type": "perk", "settings": { "title": "First entry to events", "text": "Members hear about every event first and get in first." } },
-      { "type": "perk", "settings": { "title": "Event gift bags", "text": "A gift bag waiting for you at our events." } },
-      { "type": "perk", "settings": { "title": "First dibs on drops", "text": "Shop limited-edition releases before they open to everyone." } },
-      { "type": "perk", "settings": { "title": "Warehouse pickup", "text": "Skip shipping and collect your orders straight from our warehouse." } },
-      { "type": "perk", "settings": { "title": "Members' merch", "text": "The members-only t-shirt, tote bag and water bottle." } },
+      { "type": "perk", "settings": { "icon": "card", "title": "Your member card", "text": "Carrying your own member number." } },
+      { "type": "perk", "settings": { "icon": "ticket", "title": "First entry to events", "text": "Hear first, get in first." } },
+      { "type": "perk", "settings": { "icon": "gift", "title": "Event gift bags", "text": "Waiting for you at our events." } },
+      { "type": "perk", "settings": { "icon": "sparkle", "title": "First dibs on drops", "text": "Shop limited releases early." } },
+      { "type": "perk", "settings": { "icon": "warehouse", "title": "Warehouse pickup", "text": "Skip shipping, collect in person." } },
+      { "type": "perk", "settings": { "icon": "tote", "title": "Members' merch", "text": "The tee, the tote, the bottle." } },
+      { "type": "look", "settings": { "tag": "Members only", "title": "Members-only outfits", "text": "Made for The Nation and never sold in the shop." } },
+      { "type": "look", "settings": { "tag": "Members' set", "title": "The members' tee", "text": "Only members wear it." } },
+      { "type": "look", "settings": { "tag": "Members' set", "title": "The Nation tote", "text": "For drops, events and everything in between." } },
+      { "type": "look", "settings": { "tag": "Members' set", "title": "The water bottle", "text": "Part of the members' set." } },
+      { "type": "look", "settings": { "tag": "At every event", "title": "Event gift bags", "text": "A gift bag with your name on it at Onesie Nation events." } },
       { "type": "step", "settings": { "title": "Request", "text": "Message us before the twenty are taken." } },
       { "type": "step", "settings": { "title": "Confirm", "text": "We confirm your number and set up $79.99 a month on your card." } },
       { "type": "step", "settings": { "title": "Welcome", "text": "Your member card arrives and your privileges begin." } },

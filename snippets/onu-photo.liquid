@@ -1,0 +1,25 @@
+{%- comment -%}
+  Join The Nation photo slot.
+  Shows the uploaded image; until one is uploaded it borrows a store product photo (pool[n]),
+  so the page never shows an empty frame.
+  Params: image, pool, n, width (default 1200), sizes (default 50vw), eager (true for the hero).
+{%- endcomment -%}
+{%- liquid
+  assign img = image
+  if img == blank and pool.size > 0
+    assign i = n | default: 0 | modulo: pool.size
+    assign img = pool[i]
+  endif
+  assign w = width | default: 1200
+  assign s = sizes | default: '(max-width: 960px) 100vw, 50vw'
+  if eager
+    assign load = 'eager'
+  else
+    assign load = 'lazy'
+  endif
+-%}
+{%- if img -%}
+  {{ img | image_url: width: w | image_tag: loading: load, sizes: s, widths: '360, 540, 720, 960, 1200, 1600, 2000', class: 'onu-img' }}
+{%- else -%}
+  <span class="onu-img onu-img--empty" aria-hidden="true"></span>
+{%- endif -%}
