@@ -1,0 +1,224 @@
+{%- comment -%}
+  Join The Nation: private members club page.
+  Styles: assets/join-the-nation.css. Every line of copy is editable in the theme editor.
+  "Spots taken" drives the roster and the "X of 20 still open" line, so keep it current as members join.
+{%- endcomment -%}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap">
+{{ 'join-the-nation.css' | asset_url | stylesheet_tag }}
+
+{%- assign total = section.settings.spots_total -%}
+{%- assign founding = section.settings.spots_founding -%}
+{%- assign taken = section.settings.spots_taken -%}
+{%- if taken > total -%}{%- assign taken = total -%}{%- endif -%}
+{%- assign open = total | minus: taken -%}
+
+<div class="onu-club">
+
+  <section class="onu-hero">
+    <div class="onu-wrap onu-hero__grid">
+      <div class="onu-hero__copy">
+        <h1 class="onu-display onu-hero__title">{{ section.settings.title | escape }}</h1>
+        <p class="onu-hero__lede">{{ section.settings.lede | escape }}</p>
+        <p class="onu-hero__count">
+          {%- if open > 0 -%}
+            {{ open }} of {{ total }} memberships still open.
+          {%- else -%}
+            All {{ total }} memberships are taken. Message us to join the waitlist.
+          {%- endif -%}
+        </p>
+        <div class="onu-hero__actions">
+          <a class="onu-btn" href="{{ section.settings.cta_link | default: '/pages/contact-us' }}">{{ section.settings.cta_label | escape }}</a>
+          <p class="onu-hero__price">{{ section.settings.price | escape }}</p>
+        </div>
+        {%- if section.settings.note != blank -%}
+          <p class="onu-hero__note">{{ section.settings.note | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="onu-card-stage" aria-hidden="true">
+        <div class="onu-card">
+          <div class="onu-card__frame"></div>
+          <div class="onu-card__top">
+            <span class="onu-card__brand">Onesie Nation USA</span>
+            <span class="onu-card__seal">ONU</span>
+          </div>
+          <div class="onu-card__script onu-foil">The Nation</div>
+          <div class="onu-card__bottom">
+            <span class="onu-card__label">Private member</span>
+            <span class="onu-card__no onu-foil">N&ordm; __ of {{ total }}</span>
+          </div>
+          <div class="onu-card__sheen"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="onu-roster">
+    <div class="onu-wrap">
+      <div class="onu-roster__head">
+        <h2 class="onu-display onu-h2">{{ section.settings.roster_title | escape }}</h2>
+        <p class="onu-roster__text">{{ section.settings.roster_text | escape }}</p>
+      </div>
+      <ol class="onu-roster__grid" aria-label="Member numbers 1 to {{ total }}">
+        {%- for i in (1..total) -%}
+          <li class="onu-seat{% if i <= founding %} is-founding{% endif %}{% if i <= taken %} is-taken{% endif %}">
+            <span class="onu-seat__no">{% if i < 10 %}0{% endif %}{{ i }}</span>
+            <span class="onu-seat__state">{% if i <= taken %}Taken{% elsif i <= founding %}Founding{% else %}Open{% endif %}</span>
+          </li>
+        {%- endfor -%}
+      </ol>
+      <p class="onu-roster__key"><span class="onu-roster__swatch"></span>{{ section.settings.founding_text | escape }}</p>
+    </div>
+  </section>
+
+  <section class="onu-privileges">
+    <div class="onu-wrap onu-privileges__grid">
+      <div class="onu-privileges__feature">
+        <h2 class="onu-display onu-h2">{{ section.settings.privileges_title | escape }}</h2>
+        <div class="onu-feature">
+          <h3 class="onu-display onu-feature__title">{{ section.settings.feature_title | escape }}</h3>
+          <p class="onu-feature__text">{{ section.settings.feature_text | escape }}</p>
+        </div>
+      </div>
+      <ul class="onu-perks">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'perk' -%}
+            <li class="onu-perk" {{ block.shopify_attributes }}>
+              <h3 class="onu-display onu-perk__title">{{ block.settings.title | escape }}</h3>
+              <p class="onu-perk__text">{{ block.settings.text | escape }}</p>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </div>
+  </section>
+
+  <section class="onu-steps">
+    <div class="onu-wrap">
+      <h2 class="onu-display onu-h2">{{ section.settings.steps_title | escape }}</h2>
+      <ol class="onu-steps__list">
+        {%- assign step_no = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'step' -%}
+            {%- assign step_no = step_no | plus: 1 -%}
+            <li class="onu-step" {{ block.shopify_attributes }}>
+              <span class="onu-display onu-step__no">{% case step_no %}{% when 1 %}I{% when 2 %}II{% when 3 %}III{% when 4 %}IV{% else %}V{% endcase %}</span>
+              <h3 class="onu-step__title">{{ block.settings.title | escape }}</h3>
+              <p class="onu-step__text">{{ block.settings.text | escape }}</p>
+            </li>
+          {%- endif -%}
+        {%- endfor -%}
+      </ol>
+    </div>
+  </section>
+
+  <section class="onu-faq">
+    <div class="onu-wrap onu-faq__wrap">
+      <h2 class="onu-display onu-h2">{{ section.settings.faq_title | escape }}</h2>
+      <div class="onu-faq__list">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'faq' -%}
+            <details class="onu-faq__item" {{ block.shopify_attributes }}>
+              <summary>{{ block.settings.question | escape }}</summary>
+              <div class="onu-faq__answer">{{ block.settings.answer }}</div>
+            </details>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+
+  <section class="onu-closing">
+    <div class="onu-wrap">
+      <h2 class="onu-display onu-closing__title">{{ section.settings.closing_title | escape }}</h2>
+      <p class="onu-closing__text">{{ section.settings.closing_text | escape }}</p>
+      <a class="onu-btn" href="{{ section.settings.cta_link | default: '/pages/contact-us' }}">{{ section.settings.cta_label | escape }}</a>
+    </div>
+  </section>
+
+</div>
+
+{% schema %}
+{
+  "name": "Join The Nation",
+  "max_blocks": 30,
+  "settings": [
+    { "type": "header", "content": "Membership spots" },
+    { "type": "range", "id": "spots_total", "label": "Total memberships", "min": 10, "max": 40, "step": 1, "default": 20 },
+    { "type": "range", "id": "spots_founding", "label": "Founding members (get 15% off)", "min": 0, "max": 20, "step": 1, "default": 10 },
+    { "type": "range", "id": "spots_taken", "label": "Spots taken so far", "info": "Update this as members join. It fills the roster and the 'still open' line.", "min": 0, "max": 40, "step": 1, "default": 0 },
+
+    { "type": "header", "content": "Hero" },
+    { "type": "text", "id": "title", "label": "Headline", "default": "Join The Nation" },
+    { "type": "textarea", "id": "lede", "label": "Introduction", "default": "A private members club, limited to twenty. Members-only outfits, a card with your own member number, and first entry to every Onesie Nation event." },
+    { "type": "text", "id": "price", "label": "Price line", "default": "$79.99 a month. Cancel anytime." },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Request membership" },
+    { "type": "url", "id": "cta_link", "label": "Button link", "default": "/pages/contact-us" },
+    { "type": "textarea", "id": "note", "label": "Note under the button", "default": "Send us a message with \"Join The Nation\" and the email you shop with. We'll confirm your number." },
+
+    { "type": "header", "content": "Roster" },
+    { "type": "text", "id": "roster_title", "label": "Heading", "default": "Twenty memberships. That's all." },
+    { "type": "textarea", "id": "roster_text", "label": "Text", "default": "Every member is given a number. Numbers 01 to 10 are the founding members, and each receives a private code for 15% off every order." },
+    { "type": "text", "id": "founding_text", "label": "Founding key", "default": "Founding member: 15% off every order" },
+
+    { "type": "header", "content": "Privileges" },
+    { "type": "text", "id": "privileges_title", "label": "Heading", "default": "The privileges" },
+    { "type": "text", "id": "feature_title", "label": "Featured privilege", "default": "Members-only outfits" },
+    { "type": "textarea", "id": "feature_text", "label": "Featured privilege text", "default": "Pieces made for The Nation and never sold in the shop. If you see one out in the world, it's on a member." },
+
+    { "type": "header", "content": "Steps and questions" },
+    { "type": "text", "id": "steps_title", "label": "Steps heading", "default": "How membership works" },
+    { "type": "text", "id": "faq_title", "label": "Questions heading", "default": "Questions" },
+
+    { "type": "header", "content": "Closing" },
+    { "type": "text", "id": "closing_title", "label": "Heading", "default": "The door closes at twenty." },
+    { "type": "textarea", "id": "closing_text", "label": "Text", "default": "When the last number is taken, membership closes. Request yours while it's open." }
+  ],
+  "blocks": [
+    {
+      "type": "perk",
+      "name": "Privilege",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Privilege", "default": "Privilege" },
+        { "type": "textarea", "id": "text", "label": "Description" }
+      ]
+    },
+    {
+      "type": "step",
+      "name": "Step",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Step", "default": "Step" },
+        { "type": "textarea", "id": "text", "label": "Description" }
+      ]
+    },
+    {
+      "type": "faq",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Question" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Answer</p>" }
+      ]
+    }
+  ],
+  "default": {
+    "blocks": [
+      { "type": "perk", "settings": { "title": "Your member card", "text": "A personal card carrying your own member number." } },
+      { "type": "perk", "settings": { "title": "First entry to events", "text": "Members hear about every event first and get in first." } },
+      { "type": "perk", "settings": { "title": "Event gift bags", "text": "A gift bag waiting for you at our events." } },
+      { "type": "perk", "settings": { "title": "First dibs on drops", "text": "Shop limited-edition releases before they open to everyone." } },
+      { "type": "perk", "settings": { "title": "Warehouse pickup", "text": "Skip shipping and collect your orders straight from our warehouse." } },
+      { "type": "perk", "settings": { "title": "Members' merch", "text": "The members-only t-shirt, tote bag and water bottle." } },
+      { "type": "step", "settings": { "title": "Request", "text": "Message us before the twenty are taken." } },
+      { "type": "step", "settings": { "title": "Confirm", "text": "We confirm your number and set up $79.99 a month on your card." } },
+      { "type": "step", "settings": { "title": "Welcome", "text": "Your member card arrives and your privileges begin." } },
+      { "type": "faq", "settings": { "question": "How much is membership?", "answer": "<p>$79.99 a month, charged to your card. Cancel anytime.</p>" } },
+      { "type": "faq", "settings": { "question": "Why only twenty?", "answer": "<p>We keep The Nation small on purpose. When all twenty numbers are taken, the club closes. Message us anyway and we'll add you to the waitlist.</p>" } },
+      { "type": "faq", "settings": { "question": "How does the founding discount work?", "answer": "<p>The first ten confirmed members each receive a private code for 15% off every order.</p>" } },
+      { "type": "faq", "settings": { "question": "Where is warehouse pickup?", "answer": "<p>Members receive the pickup details when they join.</p>" } },
+      { "type": "faq", "settings": { "question": "How will I hear about events?", "answer": "<p>Members are told first. Follow <a href=\"https://www.instagram.com/onesienationusa\">@onesienationusa</a> for everything else.</p>" } }
+    ]
+  }
+}
+{% endschema %}
