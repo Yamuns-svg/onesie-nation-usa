@@ -123,7 +123,7 @@
 .onu-club .onu-hero__lede { margin-top: 32px; max-width: 34ch; font-size: 20px; line-height: 1.55; color: var(--rose); }
 .onu-club .onu-hero__count {
   display: flex; align-items: center; gap: 12px;
-  margin-top: 36px; padding-top: 18px; max-width: 32ch;
+  margin-top: 36px; padding-top: 18px; max-width: 440px;
   border-top: 1px solid rgba(201, 166, 107, .45);
   font-family: var(--type); font-size: 15px; letter-spacing: 0.02em; color: var(--gold-light);
 }
@@ -201,22 +201,23 @@
   opacity: 0; mix-blend-mode: color-dodge; transform: translateZ(2px);
   background:
     repeating-linear-gradient(118deg,
-      rgba(243, 202, 213, 0) 0%, rgba(243, 202, 213, .55) 3.5%, rgba(238, 217, 168, .6) 7%,
-      rgba(184, 226, 218, .5) 10.5%, rgba(205, 184, 240, .5) 14%, rgba(243, 202, 213, 0) 18%),
-    repeating-linear-gradient(28deg, rgba(255, 255, 255, .06) 0 1px, rgba(255, 255, 255, 0) 1px 4px);
-  background-size: 420% 420%, auto;
+      rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 7%,
+      rgba(238, 217, 168, .38) 9.5%, rgba(255, 246, 228, .5) 11%, rgba(243, 202, 213, .32) 12.5%,
+      rgba(184, 226, 218, .22) 14%, rgba(0, 0, 0, 0) 16.5%, rgba(0, 0, 0, 0) 20%),
+    repeating-linear-gradient(28deg, rgba(255, 255, 255, .05) 0 1px, rgba(255, 255, 255, 0) 1px 4px);
+  background-size: 360% 360%, auto;
   background-position: var(--px) var(--py), 0 0;
   transition: opacity .5s var(--ease);
 }
 .onu-club .onu-card__glare {
   opacity: 0; mix-blend-mode: overlay; transform: translateZ(3px);
-  background: radial-gradient(farthest-corner circle at var(--mx) var(--my), rgba(255, 250, 240, .7) 0%, rgba(255, 250, 240, .16) 28%, rgba(0, 0, 0, .25) 90%);
+  background: radial-gradient(farthest-corner circle at var(--mx) var(--my), rgba(255, 246, 228, .45) 0%, rgba(255, 246, 228, .1) 26%, rgba(0, 0, 0, .3) 90%);
   transition: opacity .5s var(--ease);
 }
-.onu-club .onu-card-stage.is-active .onu-card__holo { opacity: .75; }
-.onu-club .onu-card-stage.is-active .onu-card__glare { opacity: 1; }
-.onu-club .onu-card-stage.is-auto .onu-card__holo { opacity: .5; }
-.onu-club .onu-card-stage.is-auto .onu-card__glare { opacity: .7; }
+.onu-club .onu-card-stage.is-active .onu-card__holo { opacity: .9; }
+.onu-club .onu-card-stage.is-active .onu-card__glare { opacity: .9; }
+.onu-club .onu-card-stage.is-auto .onu-card__holo { opacity: .7; }
+.onu-club .onu-card-stage.is-auto .onu-card__glare { opacity: .6; }
 .onu-club .onu-card__sheen {
   mix-blend-mode: screen; transform: translateZ(4px);
   background: linear-gradient(105deg, transparent 38%, rgba(255, 236, 200, .3) 50%, transparent 62%);

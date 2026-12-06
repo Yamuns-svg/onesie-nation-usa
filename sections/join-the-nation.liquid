@@ -33,9 +33,11 @@
 
   {%- comment -%} Hero {%- endcomment -%}
   <section class="onu-hero">
-    <div class="onu-hero__bg" aria-hidden="true">
-      {% render 'onu-photo', image: section.settings.hero_image, pool: pool, n: 0, width: 2000, sizes: '100vw', eager: true %}
-    </div>
+    {%- if section.settings.hero_image != blank -%}
+      <div class="onu-hero__bg" aria-hidden="true">
+        {% render 'onu-photo', image: section.settings.hero_image, width: 2000, sizes: '100vw', eager: true %}
+      </div>
+    {%- endif -%}
     <div class="onu-wrap onu-hero__grid">
       <div class="onu-hero__copy">
         <p class="onu-eyebrow onu-rise" style="--d:0">{{ section.settings.eyebrow | escape }}</p>
