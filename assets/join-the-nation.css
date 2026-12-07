@@ -45,6 +45,7 @@
   line-height: inherit; letter-spacing: normal; text-transform: none; font-family: inherit;
 }
 .onu-club fieldset { border: 0; min-width: 0; }
+.onu-club [hidden] { display: none !important; }
 .onu-club ol, .onu-club ul { list-style: none; }
 .onu-club li::before { content: none; }
 .onu-club a { color: inherit; }
