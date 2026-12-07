@@ -1,4 +1,4 @@
-/* Join The Nation: card tilt and shimmer, scroll reveals, carousel arrows, moving curved text. */
+/* Join The Nation: card tilt and flip, scroll reveals, number picker, sticky bar, carousel, gallery filter, scroll-linked curved text. */
 (function () {
   var root = document.querySelector('[data-onu-club]');
   if (!root) return;
@@ -103,17 +103,15 @@
     });
   }
 
-  /* Pick your number: roster, card, form, ticket and sticky bar stay in step */
+  /* Pick your number: radio buttons in the request form keep the card, ticket, meter, buttons and sticky bar in step */
   var founding = parseInt(root.getAttribute('data-founding'), 10) || 0;
-  var seats = root.querySelectorAll('[data-pick]');
-  var pickSelect = root.querySelector('[data-pick-select]');
+  var radios = root.querySelectorAll('[data-pick]');
+  var anyRadio = root.querySelector('[data-pick-any]');
   var foundingRow = root.querySelector('[data-founding-row]');
   var meterDots = root.querySelectorAll('.onu-meter span');
   var ctaLabels = root.querySelectorAll('[data-cta-label]');
   ctaLabels.forEach(function (el) { el.setAttribute('data-orig', el.textContent); });
-  var chosen = null;
-  var choose = function (num, fromSelect) {
-    chosen = num;
+  var choose = function (num) {
     root.querySelectorAll('[data-card-no]').forEach(function (el) {
       el.textContent = num || '';
       el.classList.toggle('has-no', !!num);
@@ -124,33 +122,14 @@
       var box = el.closest('.onu-dock__no');
       if (box && num) { box.classList.remove('is-bump'); void box.offsetWidth; box.classList.add('is-bump'); }
     });
-    seats.forEach(function (btn) {
-      var li = btn.closest('.onu-seat');
-      var state = li.querySelector('.onu-seat__state');
-      var on = btn.getAttribute('data-pick') === num;
-      li.classList.toggle('is-chosen', on);
-      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      if (state) state.textContent = on ? 'Your pick' : state.getAttribute('data-state');
-    });
     meterDots.forEach(function (dot, i) { dot.classList.toggle('is-chosen', !!num && i + 1 === parseInt(num, 10)); });
     if (foundingRow) foundingRow.hidden = !(num && parseInt(num, 10) <= founding);
-    if (pickSelect && !fromSelect) pickSelect.value = num || 'Any open number';
-    ctaLabels.forEach(function (el) {
-      el.textContent = num ? 'Request Nº ' + num : el.getAttribute('data-orig');
-    });
+    ctaLabels.forEach(function (el) { el.textContent = num ? 'Request Nº ' + num : el.getAttribute('data-orig'); });
   };
-  seats.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var num = btn.getAttribute('data-pick');
-      choose(chosen === num ? null : num);
-    });
-  });
-  if (pickSelect) {
-    pickSelect.addEventListener('change', function () {
-      var v = pickSelect.value;
-      choose(/^\d+$/.test(v) ? v : null, true);
-    });
-  }
+  radios.forEach(function (r) { r.addEventListener('change', function () { if (r.checked) choose(r.value); }); });
+  if (anyRadio) anyRadio.addEventListener('change', function () { if (anyRadio.checked) choose(null); });
+  var preset = root.querySelector('[data-pick]:checked');
+  if (preset) choose(preset.value);
 
   /* Sticky request bar: shows after the hero, hides at the request form */
   var dock = root.querySelector('[data-dock]');
@@ -195,10 +174,13 @@
     update();
   });
 
-  /* Gallery filter by event name */
+  /* Gallery: filter by event name, and show the rest of the photos on request */
   root.querySelectorAll('[data-gallery]').forEach(function (gal) {
     var chips = gal.querySelectorAll('[data-filter]');
+    var grid = gal.querySelector('[data-gallery-grid]');
     var items = gal.querySelectorAll('.onu-moment');
+    var more = gal.querySelector('[data-gallery-more]');
+    var pop = function (it) { it.classList.remove('is-pop'); if (!reduce) { void it.offsetWidth; it.classList.add('is-pop', 'is-in'); } else { it.classList.add('is-in'); } };
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () {
         var f = chip.getAttribute('data-filter');
@@ -207,46 +189,62 @@
           c.classList.toggle('is-on', on);
           c.setAttribute('aria-pressed', on ? 'true' : 'false');
         });
+        if (grid) grid.classList.toggle('is-filtered', f !== 'all');
+        if (more) more.hidden = f !== 'all';
         items.forEach(function (it) {
           var show = f === 'all' || it.getAttribute('data-event') === f;
           it.classList.toggle('is-hidden', !show);
-          it.classList.remove('is-pop');
-          if (show && !reduce) { void it.offsetWidth; it.classList.add('is-pop', 'is-in'); }
+          if (show) pop(it);
         });
       });
     });
+    if (more && grid) {
+      var label = more.querySelector('[data-more-label]');
+      var orig = label ? label.textContent : '';
+      more.addEventListener('click', function () {
+        var open = grid.classList.toggle('is-collapsed') === false;
+        more.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (label) label.textContent = open ? 'Show fewer photos' : orig;
+        if (open) {
+          gal.querySelectorAll('.onu-moment--more').forEach(pop);
+          var first = gal.querySelector('.onu-moment--more');
+          if (first) { var img = first.querySelector('img'); if (img) img.loading = 'eager'; }
+        }
+      });
+    }
   });
 
-  /* Curved headings drift along their arc */
+  /* Curved headings slide along their arc as the page scrolls (no motion on their own) */
   if (!reduce) {
+    var curves = [];
     root.querySelectorAll('[data-curve]').forEach(function (svg) {
       var tp = svg.querySelector('textPath');
       var text = svg.querySelector('text');
       if (!tp || !text) return;
-      var speed = parseFloat(svg.getAttribute('data-speed')) || 30;
-      var reps = 8, unit = 0, offset = 0, lastT = 0, on = false, raf = null;
-      var measure = function () {
-        try { unit = text.getComputedTextLength() / reps; } catch (e) { unit = 0; }
-      };
-      var tick = function (t) {
-        if (!on) return;
-        if (!unit) measure();
-        var dt = lastT ? Math.min((t - lastT) / 1000, 0.1) : 0;
-        lastT = t;
-        offset -= speed * dt;
-        if (unit) {
-          if (offset <= -unit) offset += unit;
-          if (offset > 0) offset -= unit;
-        }
-        tp.setAttribute('startOffset', offset.toFixed(1));
-        raf = requestAnimationFrame(tick);
-      };
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-      var start = function () { if (on) return; on = true; lastT = 0; raf = requestAnimationFrame(tick); };
-      var stop = function () { on = false; if (raf) cancelAnimationFrame(raf); };
-      if (hasIO) {
-        new IntersectionObserver(function (entries) { entries[0].isIntersecting ? start() : stop(); }).observe(svg);
-      } else { start(); }
+      curves.push({ svg: svg, tp: tp, text: text, speed: parseFloat(svg.getAttribute('data-speed')) || 20, unit: 0 });
     });
+    if (curves.length) {
+      var measure = function () {
+        curves.forEach(function (c) { try { c.unit = c.text.getComputedTextLength() / 8; } catch (e) { c.unit = 0; } });
+      };
+      var ticking = false;
+      var paint = function () {
+        ticking = false;
+        curves.forEach(function (c) {
+          if (!c.unit) return;
+          var r = c.svg.getBoundingClientRect();
+          if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
+          var off = (-(window.innerHeight - r.top) * c.speed / 40) % c.unit;
+          if (off > 0) off -= c.unit;
+          c.tp.setAttribute('startOffset', off.toFixed(1));
+        });
+      };
+      var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(paint); } };
+      measure();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); paint(); });
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', function () { measure(); onScroll(); });
+      paint();
+    }
   }
 })();
