@@ -15,7 +15,9 @@
     </article>
   {% endfor %}
   <div class="turn"><button aria-label="Previous event" data-turn="-1">{% render 'onu-symbol', icon: 'prev' %}</button><span aria-live="polite">01 / 0{{ section.blocks.size }}</span><button aria-label="Next event" data-turn="1">{% render 'onu-symbol', icon: 'next' %}</button></div>
-  <a class="event-link line" href="{{ pages['join-the-nation'].url }}">Join the Nation ↗</a>
+  {% assign join_url = pages['join-the-nation'].url %}
+  {% if join_url == blank %}{% assign join_url = routes.root_url | append: '?view=join-the-nation' %}{% endif %}
+  {% if join_url != blank %}<a class="event-link line" href="{{ join_url }}">Join the Nation ↗</a>{% endif %}
 </section>
 {% schema %}
 {"name":"ONU Events","max_blocks":9,"blocks":[{"type":"event","name":"Event spread","settings":[{"type":"text","id":"title","label":"Event name"},{"type":"image_picker","id":"left","label":"Left print"},{"type":"image_picker","id":"middle","label":"Group photo"},{"type":"image_picker","id":"right","label":"Right print"}]}]}

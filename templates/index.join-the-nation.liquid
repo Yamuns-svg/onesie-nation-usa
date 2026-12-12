@@ -1,0 +1,15 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Join the Nation | {{ shop.name | escape }}</title>
+{{ content_for_header }}
+<style>body{margin:0}.return-link{display:block;text-align:center;background:#fff9ef;color:#421c34;font:600 15px/46px sans-serif;text-decoration:none}</style>
+</head>
+<body>
+<a class="return-link" href="{{ routes.root_url }}?view=lookbook">← Back to Onesie Nation</a>
+{% section 'join-the-nation' %}
+</body></html>

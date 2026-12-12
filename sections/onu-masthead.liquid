@@ -23,20 +23,54 @@
   {% if bold %}{{ bold | font_face: font_display: 'swap' }}{% endif %}
   .onu { --onu-type: {{ font.family }}, {{ font.fallback_families }}; }
 {% endstyle %}
-{%- capture links -%}
-  {%- for link in section.settings.menu.links -%}
-    {%- if link.links != blank -%}
-      {%- for item in link.links -%}
-        {%- unless item.url == routes.all_products_collection_url -%}
-          <a href="{{ item.url }}">{{ item.title | escape }}</a>
-        {%- endunless -%}
-      {%- endfor -%}
-      <a href="{{ link.url }}">{{ section.settings.shop_label | escape }}</a>
-    {%- elsif link.url != routes.root_url -%}
-      <a class="mobile-link" href="{{ link.url }}">{{ link.title | downcase | capitalize | escape }}</a>
-    {%- endif -%}
-  {%- endfor -%}
-{%- endcapture -%}
+{% assign join_url = pages['join-the-nation'].url %}
+{% if join_url == blank %}{% assign join_url = routes.root_url | append: '?view=join-the-nation' %}{% endif %}
+{% capture join_link %}{% if join_url != blank %}<a class="nation-link" href="{{ join_url }}">Join the Nation</a>{% endif %}{% endcapture %}
+{% capture collections_list %}
+  {% for link in section.settings.menu.links %}
+    {% for item in link.links %}
+      {% unless item.url == routes.all_products_collection_url or item.url == new_url %}
+        <a href="{{ item.url }}">{{ item.title | replace: 'OnesieNationUSA', 'Onesies' | escape }}</a>
+      {% endunless %}
+    {% endfor %}
+  {% endfor %}
+{% endcapture %}
+{% capture shopping %}
+  <a href="{{ new_url }}">New Arrivals</a>
+  <a href="{{ routes.all_products_collection_url }}">{{ section.settings.shop_label | escape }}</a>
+{% endcapture %}
+{% style %}
+.onu .mast .navlinks{gap:clamp(20px,2.2vw,44px);font-size:clamp(14px,1.06vw,17px)}
+.onu .mast .navlinks a{font:inherit;transform:none;color:inherit;letter-spacing:normal}
+.onu .mast .navlinks .nation-link,.onu .mast .utilities>.nation-link{border:1px solid #fffc;border-radius:40px;padding:10px 19px;white-space:nowrap;font-weight:600}
+.onu .mast .nation-link:hover,.onu .mast .nation-link:focus-visible{background:var(--paper);color:var(--ink);text-shadow:none;text-decoration:none}
+.onu .mast .collection-nav{position:relative}
+.onu .collection-nav summary{display:flex;align-items:center;gap:10px;padding:13px 0}
+.onu .collection-nav summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.onu .collection-nav[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.onu .mast .collection-nav .panel{top:100%;left:50%;transform:translateX(-50%);width:230px;padding:6px 20px}
+.onu .mast .panel{background:var(--paper);border-radius:12px;border-top:3px solid var(--aqua)}
+.onu .mast .panel a:hover{color:#862352}
+.onu .mobile-menu .nation-link{display:block;text-align:center;background:var(--ink);color:white;border-radius:24px;margin-bottom:8px;font-weight:600}
+.onu .mobile-menu .panel .nation-link:hover{background:#862352;color:white}
+.onu .mobile-menu .panel{padding:16px 22px}
+.onu .mast .utilities>.nation-link{display:none}
+@media(min-width:981px){
+  .onu .nav-holder .mast{grid-template-columns:1fr auto 1fr}
+  .onu .mast .navlinks{display:flex}
+  .onu .mast .utilities .mobile-menu{display:none}
+  .onu .mast .desktop-account{display:grid}
+}
+@media(min-width:375px) and (max-width:980px){
+  .onu .mast .utilities>.nation-link{display:block;padding:8px 11px;font-size:12px;margin-right:4px}
+  .onu .mast .mobile-menu .nation-link{display:none}
+}
+@media(max-width:500px){
+  .onu .mast .brand{width:clamp(112px,31vw,145px)}
+  .onu .mast .utilities .icon-hit{width:40px;min-width:40px}
+  .onu .nav-holder .mast{padding-inline:12px}
+}
+{% endstyle %}
 <header>
   {% if section.settings.show_bar %}
     <div class="notice" aria-label="Store announcements" aria-live="polite">
@@ -54,12 +88,19 @@
           {{ brand | image_url: width: 520 | image_tag: widths: '180, 280, 400, 520', sizes: '180px', loading: 'eager', alt: shop.name }}
         {% else %}{{ shop.name | escape }}{% endif %}
       </a>
-      <nav class="navlinks" aria-label="Shop">{{ links }}<a href="#onu-events">Events</a></nav>
+      <nav class="navlinks" aria-label="Shop">
+        {{ shopping }}
+        {% if collections_list != blank %}
+          <details class="collection-nav">
+            <summary>Collections</summary>
+            <div class="panel">{{ collections_list }}</div>
+          </details>
+        {% endif %}
+        <a href="#onu-events">Events</a>
+        {{ join_link }}
+      </nav>
       <div class="utilities">
-        <span class="market">
-          {{ localization.country | image_url: width: 40 | image_tag: alt: localization.country.name, loading: 'eager' }}
-          {{ cart.currency.iso_code }} {{ cart.currency.symbol }}
-        </span>
+        {{ join_link }}
         {% if shop.customer_accounts_enabled %}
           <a class="icon-hit desktop-account" href="{{ routes.account_url }}" aria-label="My account">{% render 'onu-symbol', icon: 'account' %}</a>
         {% endif %}
@@ -86,7 +127,15 @@
             <span class="when-open">{% render 'onu-symbol', icon: 'close' %}</span>
           </summary>
           <nav class="panel" aria-label="Mobile navigation">
-            {{ links }}<a href="#onu-events">Events</a>
+            {{ join_link }}
+            {{ shopping }}
+            {{ collections_list }}
+            <a href="#onu-events" onclick="this.closest('details').open=false">Events</a>
+            {% for link in section.settings.menu.links %}
+              {% if link.links == blank and link.url != routes.root_url and link.url != join_url %}
+                <a href="{{ link.url }}">{{ link.title | downcase | capitalize | escape }}</a>
+              {% endif %}
+            {% endfor %}
             {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">My account</a>{% endif %}
           </nav>
         </details>
