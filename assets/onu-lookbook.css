@@ -314,3 +314,26 @@
 .onu .event-link{display:inline-block;margin:24px auto 14px;font-weight:600}
 .onu .album .chapter{background:transparent}
 .onu .look-frame{margin-bottom:14px}
+
+/* Full-bleed campaign */
+.onu .mast{position:absolute;background:transparent;border:0;color:white;text-shadow:0 1px 6px #230d1e88}
+.onu .mast .onu-letters{filter:drop-shadow(1px 2px 1px #421c3477)}
+.onu .navlinks a:last-child{color:inherit}
+.onu .campaign .campaign-link{height:max(550px,100svh - 39px);aspect-ratio:auto;touch-action:pan-y pinch-zoom}
+.onu .campaign .motion img{object-position:56% 53%}
+.onu .campaign h2{font:700 clamp(70px,9vw,180px)/.86 var(--pen);letter-spacing:-.045em;transform:translateY(-50%) rotate(-6deg)}
+.onu .slide-tools:not([hidden]){background:#24101c70;backdrop-filter:blur(10px);bottom:5vh;right:max(98px,var(--edge))}
+.onu .slide-tools [data-play]{font-size:15px}
+@media(max-width:749px){
+  .onu .campaign .campaign-link{height:clamp(510px,100svh - 40px,820px)}
+  .onu .campaign .motion img{object-position:50% top}
+  .onu .campaign h1{width:59%;top:auto;bottom:110px;transform:none}
+  .onu .campaign .signature{display:block}
+  .onu .campaign h2{font-size:17vw;top:67%}
+  .onu .campaign .campaign-action{left:var(--edge);right:auto;bottom:73px}
+  .onu .slide-tools:not([hidden]){bottom:14px;left:var(--edge);right:auto}
+}
+@media(prefers-reduced-motion:no-preference){
+  .onu .campaign-link:not([hidden]) picture{animation:onu-reveal .55s ease-out}
+  @keyframes onu-reveal{from{opacity:.65}to{opacity:1}}
+}

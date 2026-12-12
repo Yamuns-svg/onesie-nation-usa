@@ -33,17 +33,55 @@
   });
   const setup = () => {
     root.querySelectorAll('.campaign .slide-tools[hidden]').forEach(controls => {
-      const slides = [...controls.parentElement.querySelectorAll('.campaign-link')];
-      let current = 0;
-      controls.addEventListener('click', event => {
-        const button = event.target.closest('[data-slide]');
-        if (!button) return;
+      const region = controls.parentElement;
+      const slides = [...region.querySelectorAll('.campaign-link')];
+      if (slides.length < 2) return;
+      const toggle = controls.querySelector('[data-play]');
+      const counter = controls.querySelector('[aria-live]');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      let current = 0, playing = !reduced.matches, timer, start;
+      const schedule = () => {
+        clearTimeout(timer);
+        toggle.textContent = playing ? 'Ⅱ' : '▶';
+        toggle.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+        counter.setAttribute('aria-live', playing ? 'off' : 'polite');
+        if (playing && !document.hidden && region.isConnected)
+          timer = setTimeout(() => move(1, true), current === 0 ? 10000 : 6500);
+      };
+      const move = (step, automatic = false) => {
+        if (!automatic) playing = false;
         slides[current].hidden = true;
-        current = (current + Number(button.dataset.slide) + slides.length) % slides.length;
+        current = (current + step + slides.length) % slides.length;
         slides[current].hidden = false;
-        controls.querySelector('[aria-live]').textContent = (current + 1) + ' / ' + slides.length;
+        schedule();
+        counter.textContent = (current + 1) + ' / ' + slides.length;
+      };
+      controls.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (button === toggle) {
+          playing = !playing;
+          schedule();
+        } else if (button?.dataset.slide) move(Number(button.dataset.slide));
       });
+      region.addEventListener('focusin', event => {
+        if (event.target !== toggle) { playing = false; schedule(); }
+      });
+      region.addEventListener('touchstart', e => {
+        start = e.touches.length === 1 && !controls.contains(e.target) ? e.touches[0] : null;
+      }, {passive:true});
+      region.addEventListener('touchend', e => {
+        if (!start) return;
+        const dx = e.changedTouches[0].clientX - start.clientX;
+        const dy = e.changedTouches[0].clientY - start.clientY;
+        start = null;
+        if (Math.abs(dx) > Math.max(48, Math.abs(dy)*1.5)) {
+          if (e.cancelable) e.preventDefault();
+          move(dx < 0 ? 1 : -1);
+        }
+      }, {passive:false});
+      document.addEventListener('visibilitychange', schedule);
       controls.hidden = false;
+      schedule();
     });
     root.querySelectorAll('.notice [data-step]').forEach(button => {
       button.hidden = button.closest('.notice').querySelectorAll('a').length < 2;

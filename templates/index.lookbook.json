@@ -13,6 +13,8 @@
     "campaign": {
       "type": "onu-campaign",
       "settings": {
+        "photo": "shopify://shop_images/onu-pilates-and-pastels-30.jpg",
+        "portrait": "shopify://shop_images/onu-pilates-and-pastels-21.jpg",
         "collection": "pilates-essentials"
       }
     },

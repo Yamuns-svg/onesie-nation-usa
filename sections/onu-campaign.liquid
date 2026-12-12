@@ -1,15 +1,18 @@
 {% assign target = section.settings.collection %}
-{% assign muse = all_products['golden-hour'] %}
+{% assign hero = section.settings.photo %}
+{% assign portrait = section.settings.portrait | default: hero %}
 <div class="campaign" role="region" aria-roledescription="carousel" aria-label="Featured looks">
-  <a class="campaign-link muse-lead" href="{{ muse.url | default: target.url | default: routes.all_products_collection_url }}">
+  <a class="campaign-link motion" href="{{ target.url | default: routes.all_products_collection_url }}">
     <picture>
-      <source media="(max-width: 749px)" srcset="{{ 'onu-muse-portrait.webp' | asset_url }}">
-      <img class="cover" src="{{ 'onu-muse-masthead.webp' | asset_url }}" width="1493" height="640" fetchpriority="high" alt="Onesie Nation USA">
+      {% if portrait != hero %}
+        <source media="(max-width: 749px)" sizes="100vw" srcset="{{ portrait | image_url: width: 450 }} 450w, {{ portrait | image_url: width: 780 }} 780w, {{ portrait | image_url: width: 1125 }} 1125w">
+      {% endif %}
+      {% if hero != blank %}
+        {{ hero | image_url: width: 2400 | image_tag: widths: '750, 1000, 1280, 1600, 2000, 2400', sizes: '100vw', alt: '', class: 'cover', loading: 'eager', fetchpriority: 'high' }}
+      {% endif %}
     </picture>
-    <svg class="ink-heart" aria-hidden="true" viewBox="0 0 100 102" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M54 89C28 63 1 33 17 19Q34 6 49 44C64 -10 104 4 84 42Q76 58 42 89M11 73Q45 56 90 58"/></svg>
-    <span class="ink-note" aria-hidden="true">love, ONU ♡</span>
-    <h1 class="sr">Autumn Muse</h1>
-    <span class="campaign-action line">Shop Autumn Muse</span>
+    <h1><span class="sr">In Motion</span>{% render 'onu-motion' %}</h1>
+    <span class="campaign-action line">Shop Pilates Essentials</span>
   </a>
   {% assign banners = 'muse-duo,espresso-banner,citrus-banner' | split: ',' %}
   {% assign handles = 'golden-hour,the-espresso-collection,citrus-glow-collection' | split: ',' %}
@@ -18,18 +21,19 @@
     {% assign handle = handles[forloop.index0] %}
     {% assign product_link = all_products[handle] %}
     {% assign name = names[forloop.index0] %}
-    <a class="campaign-link" hidden href="{{ product_link.url | default: target.url | default: routes.all_products_collection_url }}">
+    <a class="campaign-link" hidden href="{{ product_link.url | default: routes.all_products_collection_url }}">
       <picture><img class="cover" src="{{ 'onu-' | append: banner | append: '.webp' | asset_url }}" width="1344" height="756" loading="lazy" alt=""></picture>
       <h2 class="campaign-type">{{ name }}</h2>
       <span class="campaign-action line">Shop {{ name }}</span>
     </a>
   {% endfor %}
   <div class="slide-tools" hidden>
+    <button type="button" class="icon-hit" data-play aria-label="Pause slideshow">Ⅱ</button>
     <button type="button" data-slide="-1" class="icon-hit" aria-label="Previous slide">{% render 'onu-symbol', icon: 'prev' %}</button>
     <span aria-live="polite" aria-atomic="true">1 / 4</span>
     <button type="button" data-slide="1" class="icon-hit" aria-label="Next slide">{% render 'onu-symbol', icon: 'next' %}</button>
   </div>
 </div>
 {% schema %}
-{"name":"Campaign","settings":[{"type":"collection","id":"collection","label":"Fallback collection"}]}
+{"name":"Campaign","settings":[{"type":"image_picker","id":"photo","label":"Lead photo"},{"type":"image_picker","id":"portrait","label":"Mobile lead photo"},{"type":"collection","id":"collection","label":"Lead collection"}]}
 {% endschema %}
