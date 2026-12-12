@@ -34,71 +34,83 @@
   {% endfor %}
 </section>
 <section class="outfits" aria-label="Shop the looks">
-  <div class="outfit-head">
-    <h2>Shop the looks</h2>
-    <div class="outfit-nav">
-      <button type="button" aria-label="Previous look" data-dir="-1">{% render 'onu-symbol', icon: 'prev' %}</button>
-      <button type="button" aria-label="Next look" data-dir="1">{% render 'onu-symbol', icon: 'next' %}</button>
-    </div>
-  </div>
-  <div class="outfit-strip">
-    {% for block in section.blocks reversed %}
-      {% liquid
-        assign item = block.settings.product
-        assign shot = block.settings.photo | default: item.featured_image
-        case item.handle
-          when 'the-espresso-collection'
-            assign shot = images['onu-espresso-martinis-and-mats-42.jpg'] | default: shot
-          when 'untitled-feb6_18-12'
-            assign shot = images['onu-pilates-and-pastels-21.jpg'] | default: shot
-          when 'citrus-glow-collection'
-            assign shot = images['onu-onesienation-35.jpg'] | default: shot
-        endcase
-      %}
-      {% if item != blank %}
-        <a class="outfit" href="{{ item.url }}">
-          {{ shot | image_url: width: 1500 | image_tag: class: 'outfit-photo', widths: '400, 650, 900, 1200, 1500', sizes: '(max-width: 749px) 88vw, 45vw', loading: 'lazy', alt: '' }}
-          <div class="outfit-info">
-            {% if block.settings.mockup != blank %}
-              <img class="outfit-mini" src="{{ block.settings.mockup | asset_url }}" width="112" height="140" loading="lazy" alt="" data-backup="{{ item.featured_image | image_url: width: 640 }}">
+  <div class="chapter"><h2>Shop the looks</h2></div>
+  <div class="look-badges">
+    {% assign handles = 'onesienationusa,chunky-pineapple,sleepy-moon,pilates-essentials' | split: ',' %}
+    {% assign graphics = 'ONESIES.png,ONESIES_e1799ae3-807a-4129-8dac-d0e760f45a09.png,5.png,ChatGPT_Image_Oct_26_2025_08_07_44_PM.png' | split: ',' %}
+    {% for handle in handles %}
+      {% assign group = collections[handle] %}
+      {% assign filename = graphics[forloop.index0] %}
+      {% assign graphic = images[filename] %}
+      {% if group != blank %}
+        <div class="look-badge">
+          <a href="{{ group.url }}" aria-label="Shop {{ group.title | escape }}">
+            {% if graphic != blank %}
+              {{ graphic | image_url: width: 900 | image_tag: widths: '200, 320, 440, 640, 900', sizes: '(max-width: 749px) 46vw, 23vw', loading: 'lazy', alt: group.title }}
+            {% else %}
+              {{ group.title | escape }}
             {% endif %}
-            <div><h3>{{ block.settings.title | default: item.title | escape }}</h3>
-              {% if item.price_varies %}From {% endif %}{{ item.price_min | money_without_trailing_zeros }}
-            </div>
-            <span>{% if item.available %}Shop look{% else %}Sold out{% endif %} ↗</span>
-          </div>
-        </a>
+          </a>
+          <button type="button" aria-label="Quick look at {{ group.title | escape }}" aria-expanded="false" aria-controls="looks-{{ section.id }}-{{ forloop.index }}" hidden>Quick look <span aria-hidden="true">+</span></button>
+        </div>
       {% endif %}
     {% endfor %}
   </div>
+  {% for handle in handles %}
+    {% assign group = collections[handle] %}
+    {% if group != blank %}
+      <div id="looks-{{ section.id }}-{{ forloop.index }}" class="look-drawer" hidden>
+        <div class="look-heading"><h3>{{ group.title | escape }}</h3><a class="line" href="{{ group.url }}">Shop all ↗</a></div>
+        <div class="look-options">
+          {% for product in group.products limit: 4 %}
+            <a href="{{ product.url }}">
+              {% if product.featured_image %}
+                {{ product.featured_image | image_url: width: 720 | image_tag: widths: '240,360,540,720', sizes: '(max-width: 749px) 57vw, 22vw', loading: 'lazy', alt: '' }}
+              {% endif %}
+              <strong>{{ product.title | escape }}</strong>
+              {% if product.available %}{% if product.price_varies %}From {% endif %}{{ product.price_min | money_without_trailing_zeros }}{% else %}Sold out{% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
 </section>
 <style>
 .onu .color-title{padding-bottom:16px}
 .onu .all-row{text-align:center;background:var(--paper);padding-bottom:22px}
 .onu .all-row a{display:inline-flex;align-items:center;gap:22px;padding:12px 32px;color:var(--paper);background:var(--ink);box-shadow:3px 3px var(--aqua);font-weight:600}
-.onu .all-row a:hover,.onu .outfit:hover .outfit-info span{background:#85234e}
-.onu .outfits{background:#f9dfe9;padding:32px 5vw 4vw}
-.onu .outfit-head,.onu .outfit-nav,.onu .outfit-info{display:flex;align-items:center;gap:12px}
-.onu .outfit-head{justify-content:space-between;margin-bottom:20px}
-.onu .outfit-head h2{font:700 clamp(34px,4.6vw,88px)/1.1 var(--pen);color:#862352;transform:rotate(-3deg)}
-.onu .outfit-nav button{display:grid;place-items:center;width:44px;height:44px;border:1px solid;border-radius:50%}
-.onu .outfit-nav button:hover{background:var(--paper)}
-.onu .outfit-strip{display:flex;gap:2vw;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.onu .outfit{flex:0 0 44vw;min-width:0;scroll-snap-align:start;background:var(--paper);outline-offset:-4px}
-.onu .outfit .outfit-photo{width:100%;height:auto;aspect-ratio:1/1.22;object-fit:cover;object-position:50% 35%}
-.onu .outfit-info{padding:12px 4%;font-size:15px}
-.onu .outfit-info .outfit-mini{width:15%;aspect-ratio:4/5;object-fit:contain;mix-blend-mode:multiply}
-.onu .outfit-info h3{font:400 clamp(17px,1.8vw,36px)/1.1 var(--team);letter-spacing:-.04em;margin-bottom:5px}
-.onu .outfit-info span{margin-left:auto;white-space:nowrap;background:var(--ink);color:white;padding:12px 16px;font-weight:600;font-size:14px}
+.onu .all-row a:hover{background:#85234e}
+
+.onu .outfits{background:white;padding:0 3vw clamp(30px,4vw,74px)}
+.onu .outfits .chapter{background:white;margin-inline:-3vw;padding:3vw 0 1vw}
+.onu .outfits .chapter h2{font:700 clamp(38px,4.7vw,86px)/1.1 var(--pen);text-transform:none;letter-spacing:-.025em;color:#862352;transform:rotate(-3deg)}
+.onu .look-badges,.onu .look-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5vw}
+.onu .look-badge{text-align:center}
+.onu .look-badge a{display:grid;place-items:center;aspect-ratio:1}
+.onu .look-badge img{width:100%;height:100%;object-fit:contain}
+.onu .look-badge button{padding:0 17px;min-height:44px;border:1px solid var(--ink);border-radius:30px;font-size:14px;font-weight:600}
+.onu .look-badge button span{display:inline-block;margin-left:6px;font-size:18px}
+.onu .look-badge button:is(:hover,[aria-expanded=true]){background:var(--ink);color:white}
+.onu .look-drawer{margin-top:28px;padding:2vw;background:var(--paper)}
+.onu .look-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:18px}
+.onu .look-heading h3{font:400 clamp(18px,2vw,34px) var(--team)}
+.onu .look-heading a{white-space:nowrap}
+.onu .look-options a{display:block;scroll-snap-align:start;outline-offset:-2px}
+.onu .look-options img{width:100%;aspect-ratio:4/5;object-fit:contain;background:white}
+.onu .look-options strong{display:block;margin-top:10px}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+.onu .look-badge img{transition:transform .25s ease}
+.onu .look-badge a:hover img{transform:rotate(-3deg) scale(1.04)}
+}
 @media(max-width:749px){
 .onu .color-title{padding-bottom:50px}
-.onu .outfits{padding:24px 0 28px 4vw}
-.onu .outfit-head{padding-right:4vw}
-.onu .outfit-strip{gap:3vw;padding-right:4vw}
-.onu .outfit{flex-basis:85vw}
-.onu .outfit-info{font-size:13px;gap:8px;padding:12px 3%}
-.onu .outfit-info span{font-size:12px;padding:13px 8px}
-.onu .outfit-info h3{font-size:16px}
+.onu .outfits .chapter{padding:25px 0 13px}
+.onu .look-badges{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 2vw}
+.onu .look-badge button{font-size:13px;padding:0 13px}
+.onu .look-options{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
+.onu .look-options a{flex:0 0 56vw;font-size:14px}
+.onu .look-drawer{padding:16px}
 }
 </style>
 <script>
@@ -112,14 +124,22 @@
     if (image.complete && !image.naturalWidth) fallback();
     else image.addEventListener('error', fallback, {once:true});
   });
-  const strip = panel.querySelector('.outfit-strip');
-  panel.querySelector('.outfit-nav').addEventListener('click', event => {
-    const button = event.target.closest('button');
-    if (!button || strip.children.length < 2) return;
-    const step = strip.children[1].offsetLeft - strip.children[0].offsetLeft;
-    const end = strip.scrollWidth - strip.clientWidth;
-    const next = Math.round(strip.scrollLeft / step) * step + Number(button.dataset.dir) * step;
-    strip.scrollTo({left: next < 0 ? end : next > end + step / 2 ? 0 : Math.min(end, next), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+
+
+  const buttons = panel.querySelectorAll('.look-badge button');
+  buttons.forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      buttons.forEach(other => {
+        const active = open && button === other;
+        const drawer = document.getElementById(other.getAttribute('aria-controls'));
+        other.setAttribute('aria-expanded', String(active));
+        other.querySelector('span').textContent = active ? '−' : '+';
+        drawer.hidden = !active;
+        });
+      if (open) document.getElementById(button.getAttribute('aria-controls')).scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+    });
   });
 })();
 </script>
