@@ -191,10 +191,6 @@
         "dots"
       ],
       "settings": {}
-    },
-    "sign": {
-      "type": "onu-sign",
-      "settings": {}
     }
   },
   "order": [
@@ -202,7 +198,6 @@
     "colors",
     "edit",
     "album",
-    "sign",
     "services"
   ]
 }

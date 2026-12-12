@@ -69,37 +69,7 @@
       turn.onclick = e => { const button = e.target.closest('[data-turn]'); if(button) show(current + Number(button.dataset.turn)); };
       album.addEventListener('shopify:block:select', e => {const i = pages.indexOf(e.target); if(i >= 0) show(i);});
     });
-    document.querySelectorAll('.onu .paper:not([data-ready])').forEach(card => {
-      card.dataset.ready='1';
-      const pad=card.querySelector('canvas'), ctx=pad.getContext('2d'), save=card.querySelector('[data-save]');
-      let active=null;
-      function point(e){
-        const r=pad.getBoundingClientRect();
-        return [(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height];
-      }
-      pad.onpointerdown=e=>{
-        if(active!==null)return;
-        active=e.pointerId;pad.setPointerCapture(active);
-        ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#293c94';ctx.lineWidth=6;
-        const [x,y]=point(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y);ctx.stroke();save.disabled=false;
-      };
-      pad.onpointermove=e=>{if(active===e.pointerId){ctx.lineTo(...point(e));ctx.stroke();}};
-      pad.onlostpointercapture=()=>active=null;
-      card.querySelector('[data-clear]').onclick=()=>{ctx.clearRect(0,0,1050,360);save.disabled=true;};
-      save.onclick=()=>{
-        const page=document.createElement('canvas');page.width=1200;page.height=730;
-        const c=page.getContext('2d');
-        c.fillStyle='#fff9ec';c.fillRect(0,0,1200,730);
-        c.fillStyle='#78cccd';c.fillRect(0,0,1200,24);
-        c.fillStyle='#ffa0d4';c.fillRect(0,24,1200,10);
-        c.fillStyle='#482039';c.textAlign='center';c.font='bold 68px Graduate,Georgia';c.fillText('ONESIE NATION',600,148);
-        c.font='40px Caveat,Georgia';c.fillText('Class of '+new Date().getFullYear()+'   ♡   My yearbook',600,212);
-        c.fillStyle='#bee1e3';for(let y=310;y<=630;y+=80)c.fillRect(60,y,1080,2);
-        c.drawImage(pad,75,254);
-        const a=document.createElement('a');a.href=page.toDataURL();a.download='ONU-yearbook.png';a.click();
-      };
-    });
   };
   init();document.addEventListener('shopify:section:load',init);
 })();
-document.querySelectorAll('.onu .mobile-menu a[href="#yearbook"]').forEach(link => link.addEventListener('click', () => link.closest('details').open = false));
+document.querySelectorAll('.onu .mobile-menu a[href="#onu-events"]').forEach(link => link.addEventListener('click', () => link.closest('details').open = false));
