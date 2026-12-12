@@ -5,8 +5,11 @@
       assign shot = block.settings.photo | default: item.featured_image
     %}
     {% if item != blank %}
-      <a href="{{ item.url }}" class="color-tile" style="--crop: {{ block.settings.crop }}%" {{ block.shopify_attributes }}>
-        {% if shot != blank %}
+      <a href="{{ item.url }}" class="color-tile{% if block.settings.mockup != blank %} mockup{% endif %}" style="--crop: {{ block.settings.crop }}%" {{ block.shopify_attributes }}>
+        {% assign mockup = block.settings.mockup %}
+        {% if mockup != blank %}
+          <img class="cover" width="1122" height="1402" src="{{ mockup | asset_url }}" loading="lazy" alt="">
+        {% elsif shot != blank %}
           {{ shot | image_url: width: 1100 | image_tag: class: 'cover', sizes: '(max-width: 749px) 50vw, 25vw', widths: '240, 360, 480, 640, 800, 1100', alt: '', loading: 'lazy' }}
         {% endif %}
         <div>
@@ -23,6 +26,10 @@
     {% endif %}
   {% endfor %}
 </section>
+<a class="muse-edit" href="{{ all_products['golden-hour'].url | default: routes.all_products_collection_url }}">
+  <img src="{{ 'onu-muse-square.webp' | asset_url }}" width="1024" height="1024" loading="lazy" alt="Shop Autumn Muse">
+  <img src="{{ 'onu-muse-insert.webp' | asset_url }}" width="1024" height="1024" loading="lazy" alt="">
+</a>
 {% schema %}
 {
   "name": "Shop the colors",
@@ -31,6 +38,7 @@
   "blocks":[
     {"type":"look","name":"Product photograph","settings":[
       {"type":"product","id":"product","label":"Product"},
+      {"type":"text","id":"mockup","label":"White background asset filename (clear to use photo)"},
       {"type":"image_picker","id":"photo","label":"Editorial photograph"},
       {"type":"range","id":"crop","label":"Horizontal crop","min":0,"max":100,"step":1,"unit":"%","default":50},
       {"type":"text","id":"title","label":"Short name"}

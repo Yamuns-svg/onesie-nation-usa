@@ -178,3 +178,39 @@
   .onu .end h2 { font-size: 15px; margin-bottom: 11px }
   .onu .legal { gap: 18px }
 }
+
+.onu .campaign { position:relative }
+.onu .campaign-link[hidden] { display:none }
+.onu .campaign h2 { position:absolute; top:50%; left:5%; width:46%; transform:translateY(-50%); color:#fff8ed; text-shadow:0 2px 18px #240d0640 }
+.onu .slide-tools:not([hidden]) { display:flex; align-items:center; position:absolute; right:var(--edge); bottom:4vh; color:white; background:#21120e99; border-radius:28px; font-size:14px; font-variant-numeric:tabular-nums }
+.onu .slide-tools button { min-width:44px }
+.onu .color-tile.mockup { background:white; color:#271813; grid-template-rows:minmax(0,1fr) auto; padding-bottom:10px }
+.onu .color-tile.mockup::before { content:none }
+.onu .color-tile.mockup img { position:relative; object-fit:contain; width:100%; height:100%; min-height:0 }
+.onu .color-tile.mockup div { text-shadow:none }
+@media(max-width:749px){
+  .onu .slide-tools:not([hidden]) { left:var(--edge); right:auto; bottom:12px }
+  .onu .campaign h2 { top:64%; width:90%; font-size:12vw }
+  .onu .campaign-link img[src*="-banner.webp"] { object-position:73% center }
+  .onu .campaign-action { bottom:72px }
+  .onu .color-tile.mockup { aspect-ratio:3/5 }
+}
+.onu .mast { position:relative; color:#361e18; background:#fffaf6; text-shadow:none; padding-block:16px }
+.onu .brand img { filter:brightness(0) }
+.onu .muse-lead::after { background:none }
+.onu .muse-lead .campaign-action { background:#321d18; color:white; padding:14px 22px; font-size:13px; text-decoration:none; letter-spacing:.09em }
+.onu .muse-edit { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px }
+.onu .muse-edit img { display:block; width:100%; height:auto }
+.onu .color-tile.mockup img { padding:5%; z-index:0 }
+.onu .color-tile.mockup { padding-bottom:24px }
+@media(min-width:750px){
+.onu .campaign-link { height:auto; aspect-ratio:1493/640 }
+.onu .campaign-link:not(.muse-lead) img { object-position:50% 22% }
+.onu .muse-lead .campaign-action { left:26%; transform:translateX(-50%); bottom:10% }
+}
+@media(max-width:749px){
+.onu .muse-edit { grid-template-columns:1fr }
+.onu .muse-lead img { object-position:center 36% }
+.onu .campaign-link img[src*="muse-duo"] { object-position:80% center }
+.onu .muse-lead .campaign-action { right:12px; bottom:12px; padding:14px 12px; font-size:11px }
+}

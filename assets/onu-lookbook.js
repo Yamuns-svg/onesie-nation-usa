@@ -32,6 +32,19 @@
     });
   });
   const setup = () => {
+    root.querySelectorAll('.campaign .slide-tools[hidden]').forEach(controls => {
+      const slides = [...controls.parentElement.querySelectorAll('.campaign-link')];
+      let current = 0;
+      controls.addEventListener('click', event => {
+        const button = event.target.closest('[data-slide]');
+        if (!button) return;
+        slides[current].hidden = true;
+        current = (current + Number(button.dataset.slide) + slides.length) % slides.length;
+        slides[current].hidden = false;
+        controls.querySelector('[aria-live]').textContent = (current + 1) + ' / ' + slides.length;
+      });
+      controls.hidden = false;
+    });
     root.querySelectorAll('.notice [data-step]').forEach(button => {
       button.hidden = button.closest('.notice').querySelectorAll('a').length < 2;
     });

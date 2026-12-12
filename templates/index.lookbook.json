@@ -13,11 +13,6 @@
     "campaign": {
       "type": "onu-campaign",
       "settings": {
-        "photo": "shopify://shop_images/onu-pilates-and-pastels-30.jpg",
-        "portrait": "shopify://shop_images/onu-pilates-and-pastels-21.jpg",
-        "title": "In Motion",
-        "lettering": true,
-        "label": "Shop Pilates Essentials",
         "collection": "pilates-essentials"
       }
     },
@@ -32,7 +27,8 @@
           "settings": {
             "title": "Espresso",
             "product": "the-espresso-collection",
-            "photo": "shopify://shop_images/onu-espresso-martinis-and-mats-02.jpg"
+            "photo": "shopify://shop_images/onu-espresso-martinis-and-mats-02.jpg",
+            "mockup": "onu-espresso-brown.webp"
           }
         },
         "citrus": {
@@ -40,7 +36,8 @@
           "settings": {
             "title": "Citrus Glow",
             "product": "citrus-glow-collection",
-            "photo": "shopify://shop_images/onu-onesienation-43.jpg"
+            "photo": "shopify://shop_images/onu-onesienation-43.jpg",
+            "mockup": "onu-citrus-glow.webp"
           }
         },
         "fairy": {
@@ -49,7 +46,8 @@
             "title": "Fairy Flare",
             "product": "untitled-feb6_18-12",
             "photo": "shopify://shop_images/onu-pilates-and-pastels-16.jpg",
-            "crop": 71
+            "crop": 71,
+            "mockup": "onu-fairy-flare.webp"
           }
         },
         "muse": {
@@ -57,7 +55,8 @@
           "settings": {
             "title": "Autumn Muse",
             "product": "golden-hour",
-            "photo": "shopify://shop_images/onu-pumpkin-pilates-and-prosecco-01.jpg"
+            "photo": "shopify://shop_images/onu-pumpkin-pilates-and-prosecco-01.jpg",
+            "mockup": "onu-autumn-muse.webp"
           }
         }
       },
