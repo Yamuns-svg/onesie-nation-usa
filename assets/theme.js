@@ -734,7 +734,7 @@ slate.filter = {
    * sidebar responsive
    */
   makeSidebarFilterResponsive: function() {
-    if ($('.collection-sidebar--full-layout')) {
+    if ($('.collection-sidebar--full-layout').length && $('.filter-control').length) {
       var $filterBtn = $('.filter-control');
       $filterBtn.sidr({
         name: 'filter-drawer',
@@ -1604,6 +1604,7 @@ slate.header = {
   },
 
   mobileNav: function() {
+    if (!$('.js-mobile-nav-open').length) return;
     $('.js-mobile-nav-open').sidr({
       name: 'mobile-drawer',
       source: '#drawer',

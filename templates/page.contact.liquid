@@ -1,93 +1,25 @@
-<div
-  class="page__header"
-  {% if settings.page_header_image %}
-    style="background-image: url({{ settings.page_header_image | img_url: 'master' }});"
-  {% endif %}
-  >
-  <div class="page-width">
-    <header>
-      <h2 class="page__title">{{ page.title }}</h2>
-      {% include 'breadcrumbs' %}
-    </header>
+<div class="on on-wrap on-section on-contact">
+  <div>
+    <p class="on-label">{{ shop.name | escape }}</p>
+    <h1>{{ page.title | escape }}</h1>
+    {% if page.content != blank %}<div class="rte">{{ page.content }}</div>{% endif %}
+    {% if pages['size-chart'] != blank %}<a class="on-link" href="{{ pages['size-chart'].url }}">Size guide ↗</a>{% endif %}
+    {% if pages['faqs'] != blank %}<a class="on-link" href="{{ pages['faqs'].url }}">FAQs ↗</a>{% endif %}
   </div>
-</div>
-
-<div class="page-width">
-  <div class="grid">
-    <div class="grid__item medium-up--one-third one-whole">
-      {%- if page.content != blank -%}
-        <h3 class="has-line">{{ 'contact.information.title' | t }}</h3>
-        <div class="rte rte--has-mb3x">
-          {{ page.content }}
-        </div>
-      {%- else -%}
-        &nbsp;
-      {%- endif -%}
-    </div>
-    <div
-      class="grid__item medium-up--two-thirds one-whole
-      {% if page.content == blank %}
-        medium-up--pull-one-sixth
-      {% endif %}"
-      >
-      <h3 class="has-line">{{ 'contact.form.title' | t }}</h3>
-      <div class="form contact-form">
-        {% form 'contact' %}
-
-          {% if form.posted_successfully? %}
-            <p class="form-success">
-              {{ 'contact.form.post_success' | t }}
-            </p>
-          {% endif %}
-
-          {{ form.errors | default_errors }}
-
-          <div class="grid">
-            <div class="grid__item medium-up--one-third">
-              <label for="ContactFormName">{{ 'contact.form.name' | t }}</label>
-              <input type="text"
-                name="contact[name]"
-                id="ContactFormName"
-                placeholder="{{ 'contact.form.name' | t }}"
-                value="{% if form[name] %}{{ form[name] }}{% elsif customer %}{{ customer.name }}{% endif %}">
-            </div>
-
-            <div class="grid__item medium-up--one-third">
-              <label for="ContactFormEmail">{{ 'contact.form.email' | t }}</label>
-              <input type="email"
-                name="contact[email]"
-                id="ContactFormEmail"
-                placeholder="{{ 'contact.form.email' | t }}"
-                value="{% if form.email %}{{ form.email }}{% elsif customer %}{{ customer.email }}{% endif %}"
-                spellcheck="false"
-                autocomplete="off"
-                autocapitalize="off">
-            </div>
-
-            <div class="grid__item medium-up--one-third">
-              <label for="ContactFormPhone">{{ 'contact.form.phone' | t }}</label>
-              <input type="tel"
-                name="contact[phone]"
-                id="ContactFormPhone"
-                placeholder="{{ 'contact.form.phone' | t }}"
-                value="{% if form[phone] %}{{ form[phone] }}{% elsif customer %}{{ customer.phone }}{% endif %}"
-                pattern="[0-9\-]*">
-            </div>
-          </div>
-
-          <label for="ContactFormMessage">{{ 'contact.form.message' | t }}</label>
-          <textarea rows="10"
-            name="contact[body]"
-            id="ContactFormMessage"
-            placeholder="{{ 'contact.form.message' | t }}"
-            >
-            {% if form.body %} {{ form.body }} {% endif %}
-          </textarea>
-
-          <input type="submit" class="btn" value="{{ 'contact.form.send' | t }}">
-
-        {% endform %}
-      </div>
-    </div>
-  </div>
+  {% form 'contact', id: 'StoreContact' %}
+    {% if form.posted_successfully? %}
+      <p role="status" tabindex="-1">{{ 'contact.form.post_success' | t }}</p>
+    {% else %}
+      {% if form.errors %}<div role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+      <label for="ContactFormName">Name</label>
+      <input type="text" autocomplete="name" class="on-input" name="contact[name]" id="ContactFormName" value="{{ form.name | default: customer.name | escape }}">
+      <label for="ContactFormEmail">Email</label>
+      <input type="email" autocomplete="email" required class="on-input" name="contact[email]" id="ContactFormEmail" value="{{ form.email | default: customer.email | escape }}">
+      <label for="ContactFormPhone">Phone (optional)</label>
+      <input type="tel" autocomplete="tel" class="on-input" name="contact[phone]" id="ContactFormPhone" value="{{ form.phone | default: customer.phone | escape }}">
+      <label for="ContactFormMessage">Message</label>
+      <textarea class="on-input" rows="6" name="contact[body]" required id="ContactFormMessage">{{ form.body | escape }}</textarea>
+      <button type="submit" class="on-button">Send message ↗</button>
+    {% endif %}
+  {% endform %}
 </div>

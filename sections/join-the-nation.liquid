@@ -1,25 +1,42 @@
 {%- comment -%}
-  Join The Nation: ONU Wellness & Social Club membership page.
-  Look: burgundy satin and gold foil, matching the club flyer. Headings in Cinzel, script in Great Vibes, text in Jost.
-  Styles: assets/join-the-nation.css. Motion: assets/join-the-nation.js (card tilt and flip, reveals, number picker,
-  carousel, gallery filter, scroll-linked curved text). Every line of copy and every photo is editable in the theme editor.
-  "Spots taken" drives the numbers, the meter and every "X of 20 open" line, so keep it current as members join.
+  Shared by the page and the alternate homepage preview. The number list overrides
+  the older consecutive count. Contact requests never reserve a spot or take payment.
 {%- endcomment -%}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..700&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap">
 {{ 'join-the-nation.css' | asset_url | stylesheet_tag }}
+{{ 'onu-club.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'join-the-nation.js' | asset_url }}" defer></script>
 
 {%- liquid
   assign total = section.settings.spots_total
-  assign founding = section.settings.spots_founding
-  assign taken = section.settings.spots_taken
-  if taken > total
-    assign taken = total
+  assign founding = section.settings.spots_founding | at_most: total
+  assign taken = section.settings.spots_taken | at_most: total
+  assign occupied = '|'
+  if section.settings.taken_numbers != blank
+    assign taken = 0
+    assign entries = section.settings.taken_numbers | split: ','
+    for entry in entries
+      assign n = entry | strip | plus: 0 | floor
+      assign token = n | prepend: '|' | append: '|'
+      if n >= 1 and n <= total
+        unless occupied contains token
+          assign occupied = occupied | append: n | append: '|'
+          assign taken = taken | plus: 1
+        endunless
+      endif
+    endfor
+  elsif taken > 0
+    for n in (1..taken)
+      assign occupied = occupied | append: n | append: '|'
+    endfor
   endif
   assign open = total | minus: taken
   assign cta = section.settings.cta_link | default: '#onu-apply'
+  assign action = section.settings.cta_label
+  if open == 0
+    assign cta = '#onu-apply'
+    assign action = 'Join the waitlist'
+  endif
+  assign club_image = section.settings.hero_image | default: images['onu-pilates-and-pastels-43.jpg']
   assign ig_url = section.settings.instagram_url | default: 'https://www.instagram.com/onesienationusa'
   assign ig_handle = '@onesienationusa'
   assign pool = collections.all.products | map: 'featured_image' | compact
@@ -31,53 +48,275 @@
 
 <div class="onu-club" data-onu-club data-total="{{ total }}" data-founding="{{ founding }}">
 
-  {%- unless request.design_mode -%}
-    <div class="onu-curtain" aria-hidden="true">
-      <div class="onu-curtain__panel onu-curtain__panel--l"></div>
-      <div class="onu-curtain__panel onu-curtain__panel--r"></div>
-      <div class="onu-curtain__seal"><span class="onu-curtain__ring">ONU</span><span class="onu-curtain__script">The Nation</span><span class="onu-curtain__line">Members only</span></div>
+  <section class="onu-hero" aria-labelledby="onu-title">
+    <div class="onu-hero__copy">
+      <p class="onu-kicker">Atlanta, GA &nbsp; / &nbsp; {{ section.settings.script_line | escape }}</p>
+      <h1 id="onu-title">{{ section.settings.title | escape }}</h1>
+      <p class="onu-hero__lede">{{ section.settings.lede | escape }}</p>
+      <div class="onu-hero__count">
+        <p><span class="onu-pulse" aria-hidden="true"></span>
+          {% if open > 0 %}<strong>{{ open }} of {{ total }} spots open</strong>{% else %}<strong>Club full · Waitlist open</strong>{% endif %}
+        </p>
+        <p>{{ section.settings.price | escape }}</p>
+      </div>
+      <div class="onu-hero__actions">
+        <a class="onu-btn" href="{{ cta }}"><span data-cta-label>{{ action | escape }}</span></a>
+        <a class="onu-skip" href="#onu-privileges">View benefits ↓</a>
+      </div>
+      <p class="onu-hero__note">{% if open > 0 %}{{ section.settings.note | escape }}{% else %}Joining the waitlist is free.{% endif %}</p>
     </div>
-    <script>try{if(sessionStorage.getItem('onu-curtain')){document.currentScript.previousElementSibling.remove();}else{sessionStorage.setItem('onu-curtain','1');}}catch(e){}</script>
-  {%- endunless -%}
+    <div class="onu-hero-photo">
+      {% render 'onu-photo', image: club_image, width: 1600, sizes: '(max-width: 760px) 100vw, 55vw', eager: true, description: 'The Nation at a group Pilates event in Atlanta' %}
+    </div>
+  </section>
 
-  {%- comment -%} Hero {%- endcomment -%}
-  <section class="onu-hero onu-satin onu-grain" data-spotlight aria-labelledby="onu-title">
-    {%- if section.settings.hero_image != blank -%}
-      <div class="onu-hero__bg" aria-hidden="true">
-        {% render 'onu-photo', image: section.settings.hero_image, width: 2000, sizes: '100vw', eager: true %}
-      </div>
-    {%- endif -%}
-    <div class="onu-hero__spot" aria-hidden="true"></div>
-    <div class="onu-wrap onu-hero__grid">
-      <div class="onu-hero__copy">
-        <p class="onu-kicker onu-rise" style="--d:0">ONU &middot; Members only club</p>
-        {%- if section.settings.script_line != blank -%}<p class="onu-script onu-hero__script onu-rise" style="--d:1">{{ section.settings.script_line | escape }}</p>{%- endif -%}
-        <h1 id="onu-title" class="onu-display onu-hero__title onu-foil onu-rise" style="--d:1">{{ section.settings.title | escape }}</h1>
-        {%- if section.settings.tagline != blank -%}<p class="onu-ruled onu-hero__tagline onu-rise" style="--d:2"><span>{{ section.settings.tagline | escape }}</span></p>{%- endif -%}
-        <p class="onu-hero__lede onu-rise" style="--d:2">{{ section.settings.lede | escape }}</p>
-
-        <div class="onu-hero__actions onu-rise" style="--d:3">
-          <a class="onu-btn" href="{{ cta }}"><span data-cta-label>{{ section.settings.cta_label | escape }}</span></a>
-          <p class="onu-hero__price">{{ section.settings.price | escape }}</p>
+  <nav class="onu-jumps" aria-label="Club sections">
+    <a href="#onu-privileges">Membership</a><a href="#onu-events">Events</a>
+    {% assign moments = section.blocks | where: 'type', 'moment' %}
+    {% if moments.size > 0 %}<a href="#onu-photos">Gallery</a>{% endif %}
+    <a href="#onu-questions">FAQs</a><a href="#onu-apply">{% if open == 0 %}Waitlist{% else %}Apply{% endif %}</a>
+  </nav>
+  {%- comment -%} Membership includes: price card, privilege blocks, birthday perks {%- endcomment -%}
+  <section class="onu-includes onu-light" id="onu-privileges" aria-labelledby="onu-includes-title">
+    <div class="onu-wrap">
+      <div class="onu-includes__grid">
+        <div>
+          {% render 'onu-photo', image: section.settings.intro_image, pool: pool, n: 1, width: 960, description: section.settings.intro_caption %}
+          <p class="onu-photo-credit">{{ section.settings.intro_caption | escape }}</p>
         </div>
+        <div class="onu-includes__list">
+          <p class="onu-kicker onu-kicker--dark">Membership includes</p>
+          <h2 id="onu-includes-title" class="onu-display onu-h2">{{ section.settings.privileges_title | escape }}</h2>
+          <ul class="onu-perks" role="list">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'perk' -%}
+                <li class="onu-perk{% if block.settings.highlight %} is-highlight{% endif %}" {{ block.shopify_attributes }}>
+                  <span class="onu-perk__icon">{% render 'onu-icon', name: block.settings.icon %}</span>
+                  <span class="onu-perk__body">
+                    <strong class="onu-perk__title">{{ block.settings.title | escape }}</strong>
+                    {%- if block.settings.text != blank -%}<span class="onu-perk__text">{{ block.settings.text | escape }}</span>{%- endif -%}
+                  </span>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        </div>
+      </div>
 
-        <div class="onu-hero__count onu-rise" style="--d:4">
-          <p>
-            <span class="onu-pulse" aria-hidden="true"></span>
-            {%- if open > 0 -%}
-              <span><strong>{{ open }} of {{ total }}</strong> memberships open</span>
-            {%- else -%}
-              <span>All {{ total }} memberships are taken. Request a waitlist spot.</span>
-            {%- endif -%}
-          </p>
-          <div class="onu-meter" aria-hidden="true">
-            {%- for i in (1..total) -%}<span class="{% if i <= taken %}is-taken{% endif %}"></span>{%- endfor -%}
+      {%- if birthday.size > 0 -%}
+        <div class="onu-bday">
+          <div class="onu-bday__in">
+            <div class="onu-bday__title">
+              <span class="onu-bday__gift">{% render 'onu-icon', name: 'gift' %}</span>
+              <h3 class="onu-display">Birthday <span>perks</span></h3>
+            </div>
+            <ul class="onu-bday__list" role="list">
+              {%- for line in birthday -%}
+                {%- assign row = line | strip -%}
+                {%- if row != blank -%}
+                  {%- assign parts = row | split: '|' -%}
+                  {%- if parts.size > 1 -%}
+                    {%- assign b_icon = parts[0] | strip -%}
+                    {%- assign b_text = parts[1] | strip -%}
+                  {%- else -%}
+                    {%- assign b_icon = 'sparkle' -%}
+                    {%- assign b_text = parts[0] | strip -%}
+                  {%- endif -%}
+                  <li><span class="onu-bday__icon">{% render 'onu-icon', name: b_icon %}</span><span>{{ b_text | escape }}</span></li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
           </div>
-          {%- if section.settings.note != blank -%}<p class="onu-hero__note">{{ section.settings.note | escape }}</p>{%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+
+  {%- comment -%} Past events carousel {%- endcomment -%}
+  <section id="onu-events" class="onu-looks onu-light" data-carousel aria-labelledby="onu-looks-title">
+    <div class="onu-wrap onu-looks__head">
+      <div>
+        <p class="onu-kicker onu-kicker--dark">Our events</p>
+        <h2 id="onu-looks-title" class="onu-display onu-h2">{{ section.settings.looks_title | escape }}</h2>
+      </div>
+      <div class="onu-arrows">
+        <button type="button" class="onu-arrow" data-prev aria-label="Previous events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="onu-arrow" data-next aria-label="Next events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
+    <ul class="onu-looks__track" data-track role="list" tabindex="0" aria-label="Past events, scroll for more">
+      {%- assign look_no = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'event' -%}
+          {%- assign pick = look_no | plus: 2 -%}
+          <li class="onu-look" {{ block.shopify_attributes }}>
+            <div class="onu-look__img">
+              {% render 'onu-photo', image: block.settings.image, description: block.settings.title, pool: pool, n: pick, width: 720, sizes: '(max-width: 600px) 78vw, 320px' %}
+              {%- if block.settings.tag != blank -%}<span class="onu-look__tag">{{ block.settings.tag | escape }}</span>{%- endif -%}
+            </div>
+            <h3 class="onu-look__title">{{ block.settings.title | escape }}</h3>
+            {%- if block.settings.text != blank -%}<p class="onu-look__text">{{ block.settings.text | escape }}</p>{%- endif -%}
+          </li>
+          {%- assign look_no = look_no | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+  </section>
+
+  {%- comment -%} Gallery: moments from past events, filterable by event name. The first 8 show until "See all" is pressed. {%- endcomment -%}
+  {%- liquid
+    assign event_names = ''
+    assign moment_count = 0
+    for block in section.blocks
+      if block.type == 'moment'
+        assign moment_count = moment_count | plus: 1
+        if block.settings.event != blank
+          assign event_names = event_names | append: block.settings.event | append: '|'
+        endif
+      endif
+    endfor
+    assign event_names = event_names | split: '|' | uniq
+  -%}
+  {%- if moment_count > 0 -%}
+    <section id="onu-photos" class="onu-gallery onu-light onu-light--blush" data-gallery aria-labelledby="onu-gallery-title">
+      <div class="onu-wrap">
+        <header class="onu-head">
+          <p class="onu-kicker onu-kicker--dark">Inside The Nation</p>
+          <h2 id="onu-gallery-title" class="onu-display onu-h2">{{ section.settings.gallery_title | escape }}</h2>
+        </header>
+        {%- if event_names.size > 1 -%}
+          <div class="onu-chips" role="group" aria-label="Show photos from">
+            <button type="button" class="onu-chip is-on" data-filter="all" aria-pressed="true">All events</button>
+            {%- for name in event_names -%}
+              <button type="button" class="onu-chip" data-filter="{{ name | handleize }}" aria-pressed="false">{{ name | escape }}</button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+        <ul class="onu-gallery__grid{% if moment_count > 8 %} is-collapsed{% endif %}" id="onu-gallery-grid" role="list" data-gallery-grid>
+          {%- assign m = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'moment' -%}
+              {%- assign m = m | plus: 1 -%}
+              <li class="onu-moment onu-moment--{{ block.settings.shape }}{% if m > 8 %} onu-moment--more{% endif %}" data-event="{{ block.settings.event | handleize }}" {{ block.shopify_attributes }}>
+                <figure class="onu-moment__fig">
+                  {% render 'onu-photo', image: block.settings.image, description: block.settings.event, pool: pool, n: m, width: 900, sizes: '(max-width: 600px) 50vw, 30vw' %}
+                  {%- if block.settings.event != blank -%}<figcaption class="onu-moment__cap">{{ block.settings.event | escape }}</figcaption>{%- endif -%}
+                  {% if block.settings.image != blank %}
+                    <a class="onu-enlarge" href="{{ block.settings.image | image_url: width: 1800 }}" aria-label="Enlarge {{ block.settings.event | escape }} photo {{ m }}" data-enlarge></a>
+                  {% endif %}
+                </figure>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+        <dialog class="onu-view" aria-label="Event photo">
+          <button type="button" aria-label="Close photo" autofocus>×</button>
+          <div></div>
+        </dialog>
+        <div class="onu-gallery__foot">
+          {%- if moment_count > 8 -%}
+            <button type="button" class="onu-btn onu-btn--outline-dark" data-gallery-more aria-expanded="false" aria-controls="onu-gallery-grid"><span data-more-label>See all {{ moment_count }} photos</span></button>
+          {%- endif -%}
+          <a class="onu-btn onu-btn--wine" href="{{ cta }}"><span>{{ action | escape }}</span></a>
         </div>
       </div>
+    </section>
+  {%- endif -%}
 
-      <div class="onu-card-stage" data-tilt>
+  {%- comment -%} Monthly experiences: one line each in the theme editor, "First words | Script words | Small note | icon" {%- endcomment -%}
+  {%- if experiences.size > 0 -%}
+    <section class="onu-exps" aria-labelledby="onu-exps-title">
+      <div class="onu-wrap">
+        <header class="onu-head">
+          {%- if section.settings.tagline != blank -%}<p class="onu-kicker">{{ section.settings.tagline | escape }}</p>{%- endif -%}
+          <h2 id="onu-exps-title" class="onu-display onu-h2">{{ section.settings.experiences_title | escape }}</h2>
+        </header>
+        <ul class="onu-exps__grid" role="list" aria-label="Monthly experiences">
+          {%- assign e_no = 0 -%}
+          {%- for line in experiences -%}
+            {%- assign row = line | strip -%}
+            {%- if row != blank -%}
+              {%- assign parts = row | split: '|' -%}
+              {%- assign lead = parts[0] | strip -%}
+              {%- assign script = parts[1] | strip -%}
+              {%- assign note = parts[2] | strip -%}
+              {%- assign icon = parts[3] | strip | default: 'sparkle' -%}
+              <li class="onu-exp">
+                <div class="onu-exp__arch">
+                  <span class="onu-exp__icon">{% render 'onu-icon', name: icon %}</span>
+                  <h3 class="onu-exp__name">
+                    {%- if lead != blank -%}<span class="onu-exp__lead">{{ lead | escape }}</span> {% endif -%}
+                    {%- if script != blank -%}<span class="onu-exp__script">{{ script | escape }}</span>{%- endif -%}
+                  </h3>
+                  {%- if note != blank -%}<p class="onu-exp__note">{{ note | escape }}</p>{%- endif -%}
+                </div>
+              </li>
+              {%- assign e_no = e_no | plus: 1 -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+        {%- if pillars.size > 0 -%}
+          <p class="onu-pillars">
+            {%- for item in pillars -%}<span>{{ item | strip | escape }}</span>{%- unless forloop.last -%}<span class="onu-pillars__plus" aria-hidden="true">+</span>{%- endunless -%}{%- endfor -%}
+          </p>
+        {%- endif -%}
+
+      </div>
+    </section>
+  {%- endif -%}
+
+  {%- comment -%} The members-only fit {%- endcomment -%}
+  <section class="onu-fit" aria-labelledby="onu-fit-title">
+    <div class="onu-wrap onu-fit__grid">
+      <figure class="onu-fit__img">
+        {% render 'onu-photo', image: section.settings.feature_image, description: section.settings.feature_text, width: 1200, sizes: '(max-width: 960px) 90vw, 520px' %}
+      </figure>
+      <div class="onu-fit__copy">
+        <p class="onu-kicker">{{ section.settings.feature_title | escape }}</p>
+        <h2 id="onu-fit-title" class="onu-display onu-fit__name">{{ section.settings.feature_quote | escape }}</h2>
+        <p class="onu-fit__text">{{ section.settings.feature_text | escape }}</p>
+        {%- if fit_tags.size > 0 -%}
+          <ul class="onu-fit__tags" role="list">
+            {%- for t in fit_tags -%}<li>{{ t | strip | escape }}</li>{%- endfor -%}
+          </ul>
+        {%- endif -%}
+        <a class="onu-btn onu-btn--ghost" href="{{ cta }}"><span>{{ action | escape }}</span></a>
+      </div>
+    </div>
+  </section>
+
+  {% if open > 0 %}
+  <section class="onu-steps" aria-labelledby="onu-steps-title">
+    <div class="onu-wrap">
+      <h2 id="onu-steps-title" class="onu-display onu-h2">How to join</h2>
+      <ol class="onu-process">
+        {% assign sequence = 0 %}
+        {% for block in section.blocks %}
+          {% if block.type == 'step' %}
+            {% assign sequence = sequence | plus: 1 %}
+            <li {{ block.shopify_attributes }}>
+              <h3>0{{ sequence }} &nbsp; {{ block.settings.title | escape }}</h3>
+              <p>{{ block.settings.text | escape }}</p>
+            </li>
+          {% endif %}
+        {% endfor %}
+      </ol>
+    </div>
+  </section>
+  {% endif %}
+  {%- comment -%} Membership request: pick a number, then send the request (Shopify contact form: arrives like a Contact Us message) {%- endcomment -%}
+  <section class="onu-apply onu-grain" id="onu-apply" aria-labelledby="onu-apply-title">
+    <div class="onu-wrap onu-apply__grid">
+      <div class="onu-apply__aside">
+        {% if open == 0 %}
+        <p class="onu-kicker">All {{ total }} memberships are taken</p>
+        <h2 id="onu-apply-title" class="onu-display onu-h2">Join the waitlist</h2>
+        <p class="onu-apply__text">Leave your name and email. We’ll get in touch if a spot opens. There’s no charge to join the list.</p>
+        {% else %}
+        <p class="onu-kicker">Membership request</p>
+        <h2 id="onu-apply-title" class="onu-display onu-h2">{{ section.settings.roster_title | escape }}</h2>
+        <p class="onu-apply__text">{{ section.settings.roster_text | escape }}</p>
+        <div class="onu-card-stage" data-tilt>
         <div class="onu-seal" aria-hidden="true">
           <svg viewBox="0 0 64 64" class="onu-seal__crown"><path d="M10 46l4-24 12 12 6-18 6 18 12-12 4 24z" fill="currentColor"/><path d="M10 53h44" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
           <span>Members<br>only<br>club</span>
@@ -119,282 +358,9 @@
           </div>
         </div>
         <div class="onu-card-shadow" aria-hidden="true"></div>
-        <p class="onu-card-hint" aria-hidden="true"><span class="onu-card-hint__fine">Move over the card &middot; click to flip it</span><span class="onu-card-hint__touch">Tap the card to flip it</span></p>
+        <p class="onu-card-hint" aria-hidden="true"><span class="onu-card-hint__fine">Select the card to see your benefits</span><span class="onu-card-hint__touch">Tap the card to flip it</span></p>
       </div>
-    </div>
-  </section>
-
-  {%- comment -%} Introduction {%- endcomment -%}
-  <section class="onu-intro onu-light" aria-labelledby="onu-intro-title">
-    <div class="onu-wrap onu-intro__grid">
-      <div class="onu-intro__art" data-reveal>
-        <figure class="onu-archframe">
-          <div class="onu-archframe__img">
-            {% render 'onu-photo', image: section.settings.intro_image, pool: pool, n: 1, width: 900, sizes: '(max-width: 960px) 80vw, 420px' %}
-          </div>
-          {%- if section.settings.intro_caption != blank -%}<figcaption class="onu-tag">{{ section.settings.intro_caption | escape }}</figcaption>{%- endif -%}
-        </figure>
-      </div>
-      <div class="onu-intro__copy" data-reveal style="--d:1">
-        <p class="onu-kicker onu-kicker--dark">The club</p>
-        <h2 id="onu-intro-title" class="onu-display onu-h2">{{ section.settings.intro_title | escape }}</h2>
-        <p class="onu-intro__text">{{ section.settings.intro_text | escape }}</p>
-        <a class="onu-btn onu-btn--wine" href="{{ cta }}"><span>{{ section.settings.cta_label | escape }}</span></a>
-      </div>
-    </div>
-  </section>
-
-  {%- comment -%} Monthly experiences: one line each in the theme editor, "First words | Script words | Small note | icon" {%- endcomment -%}
-  {%- if experiences.size > 0 -%}
-    <section class="onu-exps onu-satin onu-grain" aria-labelledby="onu-exps-title">
-      <div class="onu-wrap">
-        <header class="onu-head" data-reveal>
-          {%- if section.settings.tagline != blank -%}<p class="onu-kicker">{{ section.settings.tagline | escape }}</p>{%- endif -%}
-          <h2 id="onu-exps-title" class="onu-display onu-h2 onu-foil">{{ section.settings.experiences_title | escape }}</h2>
-        </header>
-        <ul class="onu-exps__grid" role="list" tabindex="0" aria-label="Monthly experiences, scroll for more">
-          {%- assign e_no = 0 -%}
-          {%- for line in experiences -%}
-            {%- assign row = line | strip -%}
-            {%- if row != blank -%}
-              {%- assign parts = row | split: '|' -%}
-              {%- assign lead = parts[0] | strip -%}
-              {%- assign script = parts[1] | strip -%}
-              {%- assign note = parts[2] | strip -%}
-              {%- assign icon = parts[3] | strip | default: 'sparkle' -%}
-              <li class="onu-exp" data-reveal style="--d:{{ e_no | modulo: 7 }}">
-                <div class="onu-exp__arch">
-                  <span class="onu-exp__icon">{% render 'onu-icon', name: icon %}</span>
-                  <h3 class="onu-exp__name">
-                    {%- if lead != blank -%}<span class="onu-exp__lead">{{ lead | escape }}</span> {% endif -%}
-                    {%- if script != blank -%}<span class="onu-exp__script">{{ script | escape }}</span>{%- endif -%}
-                  </h3>
-                  {%- if note != blank -%}<p class="onu-exp__note">{{ note | escape }}</p>{%- endif -%}
-                </div>
-              </li>
-              {%- assign e_no = e_no | plus: 1 -%}
-            {%- endif -%}
-          {%- endfor -%}
-        </ul>
-        {%- if pillars.size > 0 -%}
-          <p class="onu-pillars" data-reveal>
-            {%- for item in pillars -%}<span>{{ item | strip | escape }}</span>{%- unless forloop.last -%}<span class="onu-pillars__plus" aria-hidden="true">+</span>{%- endunless -%}{%- endfor -%}
-          </p>
-        {%- endif -%}
-        <p class="onu-center" data-reveal><a class="onu-btn" href="{{ cta }}"><span>{{ section.settings.cta_label | escape }}</span></a></p>
-      </div>
-    </section>
-  {%- endif -%}
-
-  {%- comment -%} Membership includes: price card, privilege blocks, birthday perks {%- endcomment -%}
-  <section class="onu-includes onu-light" id="onu-privileges" aria-labelledby="onu-includes-title">
-    <div class="onu-wrap">
-      <div class="onu-includes__grid">
-        <div class="onu-price" data-reveal>
-          <div class="onu-price__in onu-satin">
-            <p class="onu-price__name">The Nation</p>
-            <p class="onu-price__sub">Membership</p>
-            {%- assign price_parts = section.settings.price | split: ' ' -%}
-            <p class="onu-price__amount onu-foil" aria-hidden="true">{{ price_parts[0] | escape }}</p>
-            <p class="onu-price__per" aria-hidden="true">a month</p>
-            <p class="onu-sr">{{ section.settings.price | escape }}</p>
-            <ul class="onu-price__fine">
-              <li>Cancel anytime</li>
-              <li>Nothing charged until we confirm your number</li>
-            </ul>
-            <a class="onu-btn onu-btn--block" href="{{ cta }}"><span data-cta-label>{{ section.settings.cta_label | escape }}</span></a>
-            <p class="onu-price__open"><span class="onu-pulse" aria-hidden="true"></span>{{ open }} of {{ total }} memberships open</p>
-          </div>
-        </div>
-        <div class="onu-includes__list" data-reveal style="--d:1">
-          <p class="onu-kicker onu-kicker--dark">Membership includes</p>
-          <h2 id="onu-includes-title" class="onu-display onu-h2">{{ section.settings.privileges_title | escape }}</h2>
-          <ul class="onu-perks" role="list">
-            {%- for block in section.blocks -%}
-              {%- if block.type == 'perk' -%}
-                <li class="onu-perk{% if block.settings.highlight %} is-highlight{% endif %}" {{ block.shopify_attributes }}>
-                  <span class="onu-perk__icon">{% render 'onu-icon', name: block.settings.icon %}</span>
-                  <span class="onu-perk__body">
-                    <strong class="onu-perk__title">{{ block.settings.title | escape }}</strong>
-                    {%- if block.settings.text != blank -%}<span class="onu-perk__text">{{ block.settings.text | escape }}</span>{%- endif -%}
-                  </span>
-                </li>
-              {%- endif -%}
-            {%- endfor -%}
-          </ul>
-        </div>
-      </div>
-
-      {%- if birthday.size > 0 -%}
-        <div class="onu-bday" data-reveal>
-          <div class="onu-bday__in">
-            <div class="onu-bday__title">
-              <span class="onu-bday__gift">{% render 'onu-icon', name: 'gift' %}</span>
-              <h3 class="onu-display">Birthday <span>perks</span></h3>
-            </div>
-            <ul class="onu-bday__list" role="list">
-              {%- for line in birthday -%}
-                {%- assign row = line | strip -%}
-                {%- if row != blank -%}
-                  {%- assign parts = row | split: '|' -%}
-                  {%- if parts.size > 1 -%}
-                    {%- assign b_icon = parts[0] | strip -%}
-                    {%- assign b_text = parts[1] | strip -%}
-                  {%- else -%}
-                    {%- assign b_icon = 'sparkle' -%}
-                    {%- assign b_text = parts[0] | strip -%}
-                  {%- endif -%}
-                  <li><span class="onu-bday__icon">{% render 'onu-icon', name: b_icon %}</span><span>{{ b_text | escape }}</span></li>
-                {%- endif -%}
-              {%- endfor -%}
-            </ul>
-          </div>
-        </div>
-      {%- endif -%}
-    </div>
-  </section>
-
-  {%- comment -%} The members-only fit {%- endcomment -%}
-  <section class="onu-fit" aria-labelledby="onu-fit-title">
-    <div class="onu-wrap onu-fit__grid">
-      <figure class="onu-fit__img" data-reveal>
-        {% render 'onu-photo', image: section.settings.feature_image, pool: pool, n: 7, width: 1200, sizes: '(max-width: 960px) 90vw, 520px' %}
-      </figure>
-      <div class="onu-fit__copy" data-reveal style="--d:1">
-        <p class="onu-kicker">{{ section.settings.feature_title | escape }}</p>
-        <h2 id="onu-fit-title" class="onu-display onu-fit__name onu-foil">{{ section.settings.feature_quote | escape }}</h2>
-        <p class="onu-fit__text">{{ section.settings.feature_text | escape }}</p>
-        {%- if fit_tags.size > 0 -%}
-          <ul class="onu-fit__tags" role="list">
-            {%- for t in fit_tags -%}<li>{{ t | strip | escape }}</li>{%- endfor -%}
-          </ul>
-        {%- endif -%}
-        <a class="onu-btn onu-btn--ghost" href="{{ cta }}"><span>{{ section.settings.cta_label | escape }}</span></a>
-      </div>
-    </div>
-  </section>
-
-  {%- comment -%} Past events carousel {%- endcomment -%}
-  <section class="onu-looks onu-light" data-carousel aria-labelledby="onu-looks-title">
-    <div class="onu-wrap onu-looks__head">
-      <div data-reveal>
-        <p class="onu-kicker onu-kicker--dark">Our events</p>
-        <h2 id="onu-looks-title" class="onu-display onu-h2">{{ section.settings.looks_title | escape }}</h2>
-      </div>
-      <div class="onu-arrows">
-        <button type="button" class="onu-arrow" data-prev aria-label="Previous events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button type="button" class="onu-arrow" data-next aria-label="Next events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      </div>
-    </div>
-    <ul class="onu-looks__track" data-track role="list" tabindex="0" aria-label="Past events, scroll for more">
-      {%- assign look_no = 0 -%}
-      {%- for block in section.blocks -%}
-        {%- if block.type == 'event' -%}
-          {%- assign pick = look_no | plus: 2 -%}
-          <li class="onu-look" data-reveal style="--d:{{ look_no | modulo: 4 }}" {{ block.shopify_attributes }}>
-            <div class="onu-look__img">
-              {% render 'onu-photo', image: block.settings.image, pool: pool, n: pick, width: 720, sizes: '(max-width: 600px) 78vw, 320px' %}
-              {%- if block.settings.tag != blank -%}<span class="onu-look__tag">{{ block.settings.tag | escape }}</span>{%- endif -%}
-            </div>
-            <h3 class="onu-look__title">{{ block.settings.title | escape }}</h3>
-            {%- if block.settings.text != blank -%}<p class="onu-look__text">{{ block.settings.text | escape }}</p>{%- endif -%}
-          </li>
-          {%- assign look_no = look_no | plus: 1 -%}
-        {%- endif -%}
-      {%- endfor -%}
-    </ul>
-  </section>
-
-  {%- comment -%} Gallery: moments from past events, filterable by event name. The first 8 show until "See all" is pressed. {%- endcomment -%}
-  {%- liquid
-    assign event_names = ''
-    assign moment_count = 0
-    for block in section.blocks
-      if block.type == 'moment'
-        assign moment_count = moment_count | plus: 1
-        if block.settings.event != blank
-          assign event_names = event_names | append: block.settings.event | append: '|'
-        endif
-      endif
-    endfor
-    assign event_names = event_names | split: '|' | uniq
-  -%}
-  {%- if moment_count > 0 -%}
-    <section class="onu-gallery onu-light onu-light--blush" data-gallery aria-labelledby="onu-gallery-title">
-      <div class="onu-wrap">
-        <header class="onu-head" data-reveal>
-          <p class="onu-kicker onu-kicker--dark">Inside The Nation</p>
-          <h2 id="onu-gallery-title" class="onu-display onu-h2">{{ section.settings.gallery_title | escape }}</h2>
-        </header>
-        {%- if event_names.size > 1 -%}
-          <div class="onu-chips" role="group" aria-label="Show photos from" data-reveal>
-            <button type="button" class="onu-chip is-on" data-filter="all" aria-pressed="true">All events</button>
-            {%- for name in event_names -%}
-              <button type="button" class="onu-chip" data-filter="{{ name | handleize }}" aria-pressed="false">{{ name | escape }}</button>
-            {%- endfor -%}
-          </div>
-        {%- endif -%}
-        <ul class="onu-gallery__grid{% if moment_count > 8 %} is-collapsed{% endif %}" id="onu-gallery-grid" role="list" data-gallery-grid>
-          {%- assign m = 0 -%}
-          {%- for block in section.blocks -%}
-            {%- if block.type == 'moment' -%}
-              {%- assign m = m | plus: 1 -%}
-              <li class="onu-moment onu-moment--{{ block.settings.shape }}{% if m > 8 %} onu-moment--more{% endif %}" data-event="{{ block.settings.event | handleize }}" data-reveal style="--d:{{ m | modulo: 4 }}" {{ block.shopify_attributes }}>
-                <figure class="onu-moment__fig">
-                  {% render 'onu-photo', image: block.settings.image, pool: pool, n: m, width: 900, sizes: '(max-width: 600px) 50vw, 30vw' %}
-                  {%- if block.settings.event != blank -%}<figcaption class="onu-moment__cap">{{ block.settings.event | escape }}</figcaption>{%- endif -%}
-                </figure>
-              </li>
-            {%- endif -%}
-          {%- endfor -%}
-        </ul>
-        <div class="onu-gallery__foot">
-          {%- if moment_count > 8 -%}
-            <button type="button" class="onu-btn onu-btn--outline-dark" data-gallery-more aria-expanded="false" aria-controls="onu-gallery-grid"><span data-more-label>See all {{ moment_count }} photos</span></button>
-          {%- endif -%}
-          <a class="onu-btn onu-btn--wine" href="{{ cta }}"><span>{{ section.settings.cta_label | escape }}</span></a>
-        </div>
-      </div>
-    </section>
-  {%- endif -%}
-
-  {%- comment -%} Steps: curved title over arch cards {%- endcomment -%}
-  <section class="onu-steps onu-satin onu-grain" aria-labelledby="onu-steps-title">
-    <h2 id="onu-steps-title" class="onu-sr">How to join</h2>
-    <div class="onu-curve onu-curve--steps" aria-hidden="true">
-      <svg viewBox="0 0 1400 260" preserveAspectRatio="xMidYMid meet" data-curve data-speed="18">
-        <path id="onu-arc-steps" d="M -200 250 Q 700 -70 1600 250" fill="none"/>
-        <text><textPath href="#onu-arc-steps" startOffset="0">{%- for r in (1..8) -%}{{ section.settings.title | escape }}&nbsp;&#10022;&nbsp;{%- endfor -%}</textPath></text>
-      </svg>
-    </div>
-    <div class="onu-wrap">
-      <ol class="onu-arches">
-        {%- assign step_no = 0 -%}
-        {%- for block in section.blocks -%}
-          {%- if block.type == 'step' -%}
-            {%- assign step_no = step_no | plus: 1 -%}
-            <li class="onu-arches__item" data-reveal style="--d:{{ step_no | minus: 1 }}" {{ block.shopify_attributes }}>
-              <div class="onu-arch">
-                <span class="onu-display onu-arch__no" aria-hidden="true">{% case step_no %}{% when 1 %}I{% when 2 %}II{% when 3 %}III{% when 4 %}IV{% else %}V{% endcase %}</span>
-                <h3 class="onu-arch__title"><span class="onu-sr">Step {{ step_no }}: </span>{{ block.settings.title | escape }}</h3>
-                <p class="onu-arch__text">{{ block.settings.text | escape }}</p>
-              </div>
-            </li>
-          {%- endif -%}
-        {%- endfor -%}
-      </ol>
-      <p class="onu-center" data-reveal><a class="onu-btn" href="{{ cta }}"><span data-cta-label>{{ section.settings.cta_label | escape }}</span></a></p>
-    </div>
-  </section>
-
-  {%- comment -%} Membership request: pick a number, then send the request (Shopify contact form: arrives like a Contact Us message) {%- endcomment -%}
-  <section class="onu-apply onu-grain" id="onu-apply" aria-labelledby="onu-apply-title">
-    <div class="onu-wrap onu-apply__grid">
-      <div class="onu-apply__aside" data-reveal>
-        <p class="onu-kicker">Membership request</p>
-        <h2 id="onu-apply-title" class="onu-display onu-h2 onu-foil">{{ section.settings.roster_title | escape }}</h2>
-        <p class="onu-apply__text">{{ section.settings.roster_text | escape }}</p>
-        <div class="onu-ticket">
+        <div class="onu-ticket" aria-live="polite">
           <div class="onu-ticket__row"><span>Membership</span><strong>The Nation</strong></div>
           <div class="onu-ticket__row"><span>Your number</span><strong>N&ordm; <span data-card-no-text>any open</span> of {{ total }}</strong></div>
           <div class="onu-ticket__row"><span>Price</span><strong>{{ section.settings.price | escape }}</strong></div>
@@ -402,32 +368,45 @@
           <div class="onu-ticket__perf" aria-hidden="true"></div>
           <div class="onu-ticket__row onu-ticket__row--open"><span class="onu-pulse" aria-hidden="true"></span><span>{{ open }} of {{ total }} memberships open</span></div>
         </div>
+        {% endif %}
       </div>
-      <div class="onu-apply__panel" data-reveal style="--d:1">
-        {%- form 'contact', id: 'onu-apply-form', class: 'onu-form' -%}
+      <div class="onu-apply__panel">
+        {% assign return_url = request.path | append: '?contact_posted=true#onu-apply-form' %}
+        {% if template.suffix == 'club' %}
+          {% assign return_url = routes.root_url | append: '?view=club&contact_posted=true#onu-apply-form' %}
+        {% endif %}
+        {%- form 'contact', id: 'onu-apply-form', class: 'onu-form', return_to: return_url -%}
           {%- if form.posted_successfully? -%}
             <div class="onu-form__done" role="status">
               <span class="onu-form__seal">ONU</span>
-              <h3 class="onu-display">Your request is in.</h3>
-              <p>We'll message you to confirm your number and welcome you to The Nation.</p>
+              {% if open == 0 %}
+              <h3 class="onu-display">Waitlist request received.</h3>
+              <p>We’ll email you when a membership becomes available.</p>
+              {% else %}<h3 class="onu-display">Your request is in.</h3>
+              <p>We'll message you to confirm your number and explain the next steps.</p>{% endif %}
             </div>
           {%- else -%}
             {%- if form.errors -%}<div class="onu-form__errors" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+            {% if open == 0 %}
+              <input type="hidden" name="contact[Request]" value="The Nation waitlist">
+              <input type="hidden" name="contact[body]" value="Please contact me when a membership opens.">
+            {% else %}
             <input type="hidden" name="contact[Request]" value="Join The Nation membership">
 
-            <fieldset class="onu-pick">
+            <fieldset class="onu-pick" aria-describedby="onu-pick-help">
               <legend class="onu-pick__legend"><span class="onu-pick__step" aria-hidden="true">1</span>Choose your member number</legend>
-              <p class="onu-pick__help" id="onu-pick-help">It goes on your card. {% if founding > 0 %}Numbers 01 to {% if founding < 10 %}0{% endif %}{{ founding }} are founding numbers.{% endif %}</p>
+              <p class="onu-pick__help" id="onu-pick-help">Your choice is a preference until confirmed. {% if founding > 0 %}Numbers 01 to {% if founding < 10 %}0{% endif %}{{ founding }} are founding numbers.{% endif %}</p>
               <div class="onu-pick__grid">
                 <label class="onu-num onu-num--any">
                   <input type="radio" name="contact[Member number]" value="Any open number" checked data-pick-any aria-describedby="onu-pick-help">
                   <span>Any open</span>
                 </label>
                 {%- for i in (1..total) -%}
+                  {% assign key = i | prepend: '|' | append: '|' %}
                   {%- capture padded %}{% if i < 10 %}0{% endif %}{{ i }}{% endcapture -%}
-                  <label class="onu-num{% if i <= founding %} is-founding{% endif %}{% if i <= taken %} is-taken{% endif %}">
-                    <input type="radio" name="contact[Member number]" value="{{ padded }}" data-pick="{{ padded }}"{% if i <= taken %} disabled{% endif %}>
-                    <span>{{ padded }}<span class="onu-sr">{% if i <= taken %}, taken{% elsif i <= founding %}, founding number{% endif %}</span></span>
+                  <label class="onu-num{% if i <= founding %} is-founding{% endif %}{% if occupied contains key %} is-taken{% endif %}">
+                    <input type="radio" name="contact[Member number]" value="{{ padded }}" data-pick="{{ padded }}"{% if occupied contains key %} disabled{% endif %}>
+                    <span>{{ padded }}<span class="onu-sr">{% if occupied contains key %}, taken{% elsif i <= founding %}, founding number{% endif %}</span></span>
                   </label>
                 {%- endfor -%}
               </div>
@@ -439,18 +418,19 @@
               </ul>
             </fieldset>
 
+            {% endif %}
             <fieldset class="onu-details">
-              <legend class="onu-pick__legend"><span class="onu-pick__step" aria-hidden="true">2</span>Your details</legend>
+              <legend class="onu-pick__legend">{% if open > 0 %}<span class="onu-pick__step" aria-hidden="true">2</span>{% endif %}Your details</legend>
               <div class="onu-form__grid">
                 <div class="onu-field">
                   <label for="onu-f-name">Full name</label>
-                  <input id="onu-f-name" type="text" name="contact[name]" autocomplete="name" required aria-required="true">
+                  <input id="onu-f-name" type="text" name="contact[name]" value="{{ form.name | default: customer.name | escape }}" autocomplete="name" required aria-required="true">
                 </div>
                 <div class="onu-field">
                   <label for="onu-f-email">Email</label>
-                  <input id="onu-f-email" type="email" name="contact[email]" autocomplete="email" required aria-required="true">
+                  <input id="onu-f-email" type="email" name="contact[email]" value="{{ form.email | default: customer.email | escape }}" autocomplete="email" required aria-required="true">
                 </div>
-                <div class="onu-field">
+                {% if open > 0 %}<div class="onu-field">
                   <label for="onu-f-phone">Phone <em>(optional)</em></label>
                   <input id="onu-f-phone" type="tel" name="contact[phone]" autocomplete="tel">
                 </div>
@@ -459,7 +439,7 @@
                   <input id="onu-f-ig" type="text" name="contact[Instagram]" placeholder="@yourname">
                 </div>
                 <div class="onu-field">
-                  <label for="onu-f-size">Size for your fit</label>
+                  <label for="onu-f-size">Size for your fit <em>(optional)</em></label>
                   <select id="onu-f-size" name="contact[Size]">
                     <option value="">Choose a size</option>
                     <option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2X</option><option>3X</option>
@@ -474,12 +454,16 @@
                 </div>
                 <div class="onu-field onu-field--full">
                   <label for="onu-f-why">Why do you want in? <em>(optional)</em></label>
-                  <textarea id="onu-f-why" name="contact[body]" rows="3"></textarea>
-                </div>
+                  <textarea id="onu-f-why" name="contact[body]" rows="3">{{ form.body | escape }}</textarea>
+                </div>{% endif %}
               </div>
             </fieldset>
+            {% if open == 0 %}
+              <button type="submit" class="onu-btn onu-btn--block onu-form__submit">Join the waitlist</button>
+            {% else %}
             <button type="submit" class="onu-btn onu-btn--block onu-form__submit"><span data-cta-label>Request my number</span></button>
-            <p class="onu-form__fine">Nothing is charged now. We reply by message or email to confirm your number and set up {{ section.settings.price | escape }}</p>
+            <p class="onu-form__fine">No payment today. We’ll contact you to confirm your number and arrange billing. {{ section.settings.price | escape }}</p>
+            {% endif %}
           {%- endif -%}
         {%- endform -%}
       </div>
@@ -487,15 +471,15 @@
   </section>
 
   {%- comment -%} Questions {%- endcomment -%}
-  <section class="onu-faq onu-light" aria-labelledby="onu-faq-title">
+  <section class="onu-faq onu-light" id="onu-questions" aria-labelledby="onu-faq-title">
     <div class="onu-wrap onu-faq__grid">
-      <div class="onu-faq__intro" data-reveal>
+      <div class="onu-faq__intro">
         <p class="onu-kicker onu-kicker--dark">Before you request</p>
         <h2 id="onu-faq-title" class="onu-display onu-h2">{{ section.settings.faq_title | escape }}</h2>
-        <p class="onu-faq__text">Still deciding? Send your request anyway. Nothing is charged until we confirm your number.</p>
-        <a class="onu-btn onu-btn--wine" href="{{ cta }}"><span>{{ section.settings.cta_label | escape }}</span></a>
+        <p class="onu-faq__text">Still have a question? <a href="{{ pages['contact-us'].url | default: routes.root_url }}">Contact us</a>.</p>
+        <a class="onu-btn onu-btn--wine" href="{{ cta }}"><span>{{ action | escape }}</span></a>
       </div>
-      <div class="onu-faq__list" data-reveal style="--d:1">
+      <div class="onu-faq__list">
         {%- for block in section.blocks -%}
           {%- if block.type == 'faq' -%}
             <details class="onu-qa" {{ block.shopify_attributes }}>
@@ -508,34 +492,8 @@
     </div>
   </section>
 
-  {%- comment -%} Closing {%- endcomment -%}
-  <section class="onu-closing onu-satin onu-grain" aria-labelledby="onu-closing-title">
-    <div class="onu-wrap onu-closing__grid">
-      <div class="onu-closing__art" data-reveal>
-        <figure class="onu-archframe onu-archframe--dark">
-          <div class="onu-archframe__img">
-            {% render 'onu-photo', image: section.settings.closing_image, pool: pool, n: 10, width: 900, sizes: '(max-width: 960px) 80vw, 400px' %}
-          </div>
-          {%- if section.settings.closing_caption != blank -%}<figcaption class="onu-tag">{{ section.settings.closing_caption | escape }}</figcaption>{%- endif -%}
-        </figure>
-      </div>
-      <div class="onu-closing__copy" data-reveal style="--d:1">
-        <h2 id="onu-closing-title" class="onu-display onu-closing__title onu-foil">{{ section.settings.closing_title | escape }}</h2>
-        <p class="onu-closing__text">{{ section.settings.closing_text | escape }}</p>
-        <p class="onu-closing__count"><span class="onu-pulse" aria-hidden="true"></span>{{ open }} of {{ total }} memberships open</p>
-        <a class="onu-btn" href="{{ cta }}"><span data-cta-label>{{ section.settings.cta_label | escape }}</span></a>
-      </div>
-    </div>
-  </section>
-
   {%- comment -%} Instagram {%- endcomment -%}
   <section class="onu-insta" aria-labelledby="onu-insta-title">
-    <div class="onu-curve onu-curve--insta" aria-hidden="true">
-      <svg viewBox="0 0 1400 260" preserveAspectRatio="xMidYMid meet" data-curve data-speed="-16">
-        <path id="onu-arc-insta" d="M -200 230 Q 700 -50 1600 230" fill="none"/>
-        <text><textPath href="#onu-arc-insta" startOffset="0">{%- for r in (1..8) -%}Follow {{ ig_handle }}&nbsp;&#10022;&nbsp;{%- endfor -%}</textPath></text>
-      </svg>
-    </div>
     <div class="onu-wrap">
       <h2 id="onu-insta-title" class="onu-sr">Follow {{ ig_handle }} on Instagram</h2>
       <ul class="onu-insta__grid" role="list">
@@ -553,7 +511,7 @@
             endcase
             assign pick = k | plus: 10
           -%}
-          <li data-reveal style="--d:{{ k | minus: 1 }}">
+          <li>
             <a class="onu-insta__tile" href="{{ ig_url }}" target="_blank" rel="noopener" aria-label="{{ ig_handle | escape }} on Instagram (opens in a new tab)">
               {% render 'onu-photo', image: ig_img, pool: pool, n: pick, width: 600, sizes: '(max-width: 600px) 50vw, 25vw' %}
             </a>
@@ -574,7 +532,7 @@
           <span class="onu-dock__no">N&ordm; <b data-card-no-text>any open</b> of {{ total }}</span>
           <span class="onu-dock__open"><span class="onu-pulse" aria-hidden="true"></span>{{ open }} memberships open</span>
         </span>
-        <a class="onu-btn onu-btn--sm" href="{{ cta }}">{{ section.settings.cta_label | escape }}</a>
+        <a class="onu-btn onu-btn--sm" href="{{ cta }}">{{ action | escape }}</a>
       </div>
     </div>
   {%- endif -%}
@@ -584,16 +542,17 @@
 {% schema %}
 {
   "name": "Join The Nation",
-  "max_blocks": 40,
+  "max_blocks": 50,
   "settings": [
     { "type": "header", "content": "Membership spots" },
     { "type": "range", "id": "spots_total", "label": "Total memberships", "min": 10, "max": 40, "step": 1, "default": 20 },
     { "type": "range", "id": "spots_founding", "label": "Founding numbers", "info": "Numbers 01 up to this one are marked as founding numbers.", "min": 0, "max": 20, "step": 1, "default": 10 },
     { "type": "range", "id": "spots_taken", "label": "Spots taken so far", "info": "Update this as members join. It fills the numbers and every 'open' line.", "min": 0, "max": 40, "step": 1, "default": 0 },
 
+    { "type": "text", "id": "taken_numbers", "label": "Specific numbers taken", "info": "For nonconsecutive spots, list every confirmed number, e.g. 02, 07, 15. This replaces the count above. Leave blank to use the count." },
     { "type": "header", "content": "Hero" },
-    { "type": "image_picker", "id": "hero_image", "label": "Background photo", "info": "Shown softly behind the burgundy. Wide photos work best." },
-    { "type": "text", "id": "script_line", "label": "Script line above the headline", "default": "Wellness & Social Club" },
+    { "type": "image_picker", "id": "hero_image", "label": "Background photo", "info": "Displayed beside the introduction. Choose a group shot with centered faces." },
+    { "type": "text", "id": "script_line", "label": "Club name above the headline", "default": "Wellness & Social Club" },
     { "type": "text", "id": "title", "label": "Headline", "default": "Join The Nation" },
     { "type": "text", "id": "tagline", "label": "Tagline", "info": "Also used above the monthly experiences.", "default": "Exclusive monthly experiences in Atlanta" },
     { "type": "textarea", "id": "lede", "label": "Introduction", "default": "A private club of twenty women. A new members-only experience every month, members-only fits and a card with your own number." },
@@ -602,10 +561,8 @@
     { "type": "url", "id": "cta_link", "label": "Button link", "info": "Leave empty to send people to the request form on this page." },
     { "type": "textarea", "id": "note", "label": "Note under the meter", "default": "Nothing is charged until we confirm your number." },
 
-    { "type": "header", "content": "Introduction" },
-    { "type": "image_picker", "id": "intro_image", "label": "Photo in the arch" },
-    { "type": "text", "id": "intro_title", "label": "Heading", "default": "Your seat in The Nation is waiting" },
-    { "type": "textarea", "id": "intro_text", "label": "Text", "default": "The Nation is the ONU Wellness & Social Club. Twenty women, one private circle, and something new to do together every month." },
+    { "type": "header", "content": "Benefits" },
+    { "type": "image_picker", "id": "intro_image", "label": "Benefits photo" },
     { "type": "text", "id": "intro_caption", "label": "Photo caption", "info": "For example the event the photo is from." },
 
     { "type": "header", "content": "Monthly experiences" },
@@ -634,11 +591,6 @@
     { "type": "textarea", "id": "roster_text", "label": "Request text", "default": "Twenty memberships, each with its own number on your card. Choose one below, or leave it to us." },
     { "type": "text", "id": "faq_title", "label": "Questions heading", "default": "Questions" },
 
-    { "type": "header", "content": "Closing" },
-    { "type": "image_picker", "id": "closing_image", "label": "Photo in the arch" },
-    { "type": "text", "id": "closing_title", "label": "Heading", "default": "The door closes at twenty." },
-    { "type": "textarea", "id": "closing_text", "label": "Text", "default": "When the last number is taken, membership closes. Request yours while it's open." },
-    { "type": "text", "id": "closing_caption", "label": "Photo caption" },
 
     { "type": "header", "content": "Instagram" },
     { "type": "url", "id": "instagram_url", "label": "Instagram link", "info": "Leave empty to use instagram.com/onesienationusa." },

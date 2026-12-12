@@ -1,0 +1,10 @@
+{% doc %}
+  Club destination for storefront and alternate storefront template.
+  @example
+  {% render 'onu-club-url' %}
+{% enddoc %}
+{%- if pages['join-the-nation'] != blank -%}
+  {{- pages['join-the-nation'].url -}}
+{%- else -%}
+  {{- routes.root_url -}}?view=club
+{%- endif -%}

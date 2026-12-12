@@ -1,0 +1,45 @@
+{% capture club_url %}{% render 'onu-club-url' %}{% endcapture %}
+<div class="on-foot on">
+  <div class="on-wrap">
+    <div class="on-foot-grid">
+      <div>
+        <a class="on-word" href="{{ routes.root_url }}">Onesie <i>Nation</i><sup>USA</sup></a>
+        {% if settings.social_instagram_link != blank %}<a href="{{ settings.social_instagram_link }}">@onesienationusa ↗</a>{% endif %}
+        {% if settings.show_multiple_currencies %}{% render 'currency-picker' %}{% endif %}
+        {% render 'gtranslate' %}
+      </div>
+      <nav aria-label="Shop collections">
+        <h2 class="on-label">Shop</h2>
+        {% for link in section.settings.shop.links %}
+          {% for child in link.links %}<a href="{{ child.url }}">{{ child.title | escape }}</a>{% endfor %}
+        {% endfor %}
+        <a href="{{ routes.all_products_collection_url }}">Shop all</a>
+      </nav>
+      <nav aria-label="Customer care">
+        <h2 class="on-label">Customer care</h2>
+        {% for link in section.settings.help.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% endfor %}
+      </nav>
+      <div>
+        <h2 class="on-label">The Nation</h2>
+        {% if club_url != blank %}<a href="{{ club_url }}">Club membership ↗</a>{% endif %}
+        {% if settings.social_facebook_link != blank %}<a href="{{ settings.social_facebook_link }}">Facebook ↗</a>{% endif %}
+        {% if settings.social_twitter_link != blank %}<a href="{{ settings.social_twitter_link }}">X ↗</a>{% endif %}
+        {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">My account</a>{% endif %}
+      </div>
+    </div>
+    <div class="on-base">
+      <span>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</span>
+      {% if shop.privacy_policy.url != blank %}<a href="{{ shop.privacy_policy.url }}">Privacy policy</a>{% endif %}
+      <div>{% for type in shop.enabled_payment_types %}{{ type | payment_type_svg_tag }}{% endfor %}</div>
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Store footer",
+  "settings":[
+    {"type":"link_list","id":"shop","label":"Store menu with collections","default":"main-menu"},
+    {"type":"link_list","id":"help","label":"Customer care menu","default":"footer"}
+  ]
+}
+{% endschema %}

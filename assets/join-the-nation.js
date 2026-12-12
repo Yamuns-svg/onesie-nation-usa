@@ -1,23 +1,26 @@
-/* Join The Nation: card tilt and flip, scroll reveals, number picker, sticky bar, carousel, gallery filter, scroll-linked curved text. */
+/* Native form controls stay usable without JS. */
 (function () {
-  var root = document.querySelector('[data-onu-club]');
-  if (!root) return;
+  function attach(root) {
+  if (!root || root.dataset.ready) return;
+  root.dataset.ready = 'true';
+  var lifetime = new AbortController();
+  const observers = [];
+  function observe(callback, element, options) {
+    const io = new IntersectionObserver(callback, options);
+    io.observe(element);
+    observers.push(io);
+  }
+  document.addEventListener('shopify:section:unload', event => {
+    if (!event.target.contains(root)) return;
+    observers.forEach(io => io.disconnect());
+    lifetime.abort();
+  }, { signal: lifetime.signal });
+
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var hasIO = 'IntersectionObserver' in window;
 
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-
-  /* Scroll reveals */
-  if (hasIO && !reduce) {
-    root.classList.add('onu-js');
-    var revealIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('is-in'); revealIO.unobserve(e.target); }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    root.querySelectorAll('[data-reveal]').forEach(function (el) { revealIO.observe(el); });
-  }
 
   /* Membership card: follows the pointer in 3D, with a holographic shimmer and glare */
   var stage = root.querySelector('[data-tilt]');
@@ -52,24 +55,8 @@
         stage.classList.remove('is-active');
         clearTilt();
       });
-    } else {
-      /* Touch screens: the card sways on its own while it is on screen */
-      var running = false, t0 = 0, raf = null;
-      var loop = function (t) {
-        if (!running) return;
-        if (!t0) t0 = t;
-        var s = (t - t0) / 1000;
-        setTilt(0.5 + 0.32 * Math.sin(s * 0.9), 0.5 + 0.22 * Math.cos(s * 0.7));
-        raf = requestAnimationFrame(loop);
-      };
-      var start = function () { if (running) return; running = true; stage.classList.add('is-auto'); raf = requestAnimationFrame(loop); };
-      var stop = function () { running = false; if (raf) cancelAnimationFrame(raf); };
-      if (hasIO) {
-        new IntersectionObserver(function (entries) { entries[0].isIntersecting ? start() : stop(); }).observe(stage);
-      } else { start(); }
     }
   }
-
   /* Flip the card over (click, tap, Enter or Space) */
   if (stage) {
     var flipCard = stage.querySelector('[data-card]');
@@ -88,27 +75,11 @@
     });
   }
 
-  /* Spotlight follows the pointer across the hero */
-  var spot = root.querySelector('[data-spotlight]');
-  if (spot && finePointer && !reduce) {
-    var spotFrame = null;
-    spot.addEventListener('pointermove', function (e) {
-      if (spotFrame) return;
-      spotFrame = requestAnimationFrame(function () {
-        spotFrame = null;
-        var r = spot.getBoundingClientRect();
-        spot.style.setProperty('--sx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
-        spot.style.setProperty('--sy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
-      });
-    });
-  }
-
-  /* Pick your number: radio buttons in the request form keep the card, ticket, meter, buttons and sticky bar in step */
+  /* Pick your number: radio buttons in the request form keep the card, ticket, buttons and sticky bar in step */
   var founding = parseInt(root.getAttribute('data-founding'), 10) || 0;
   var radios = root.querySelectorAll('[data-pick]');
   var anyRadio = root.querySelector('[data-pick-any]');
   var foundingRow = root.querySelector('[data-founding-row]');
-  var meterDots = root.querySelectorAll('.onu-meter span');
   var ctaLabels = root.querySelectorAll('[data-cta-label]');
   ctaLabels.forEach(function (el) { el.setAttribute('data-orig', el.textContent); });
   var choose = function (num) {
@@ -122,7 +93,6 @@
       var box = el.closest('.onu-dock__no');
       if (box && num) { box.classList.remove('is-bump'); void box.offsetWidth; box.classList.add('is-bump'); }
     });
-    meterDots.forEach(function (dot, i) { dot.classList.toggle('is-chosen', !!num && i + 1 === parseInt(num, 10)); });
     if (foundingRow) foundingRow.hidden = !(num && parseInt(num, 10) <= founding);
     ctaLabels.forEach(function (el) { el.textContent = num ? 'Request Nº ' + num : el.getAttribute('data-orig'); });
   };
@@ -135,18 +105,18 @@
   var dock = root.querySelector('[data-dock]');
   var heroEl = root.querySelector('.onu-hero');
   var applyEl = root.querySelector('#onu-apply');
-  if (dock && heroEl && hasIO) {
+  if (dock && heroEl && hasIO && !root.querySelector('.onu-form__done')) {
     var pastHero = false, atApply = false;
     var sync = function () { dock.classList.toggle('is-on', pastHero && !atApply); };
-    new IntersectionObserver(function (entries) {
+    observe(function (entries) {
       pastHero = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
       sync();
-    }).observe(heroEl);
+    }, heroEl);
     if (applyEl) {
-      new IntersectionObserver(function (entries) {
+      observe(function (entries) {
         atApply = entries[0].isIntersecting;
         sync();
-      }, { rootMargin: '0px 0px -20% 0px' }).observe(applyEl);
+      }, applyEl);
     }
   }
 
@@ -170,7 +140,7 @@
     if (prev) prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' }); });
     if (next) next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' }); });
     track.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', update, { signal: lifetime.signal });
     update();
   });
 
@@ -214,37 +184,30 @@
     }
   });
 
-  /* Curved headings slide along their arc as the page scrolls (no motion on their own) */
-  if (!reduce) {
-    var curves = [];
-    root.querySelectorAll('[data-curve]').forEach(function (svg) {
-      var tp = svg.querySelector('textPath');
-      var text = svg.querySelector('text');
-      if (!tp || !text) return;
-      curves.push({ svg: svg, tp: tp, text: text, speed: parseFloat(svg.getAttribute('data-speed')) || 20, unit: 0 });
+  const view = root.querySelector('.onu-view');
+  if (view && view.showModal) {
+    root.querySelectorAll('[data-enlarge]').forEach(link => {
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        const photo = new Image();
+        photo.src = link.href;
+        photo.alt = link.parentElement.querySelector('img').alt;
+        view.querySelector('div').replaceChildren(photo);
+        view.showModal();
+      });
     });
-    if (curves.length) {
-      var measure = function () {
-        curves.forEach(function (c) { try { c.unit = c.text.getComputedTextLength() / 8; } catch (e) { c.unit = 0; } });
-      };
-      var ticking = false;
-      var paint = function () {
-        ticking = false;
-        curves.forEach(function (c) {
-          if (!c.unit) return;
-          var r = c.svg.getBoundingClientRect();
-          if (r.bottom < -200 || r.top > window.innerHeight + 200) return;
-          var off = (-(window.innerHeight - r.top) * c.speed / 40) % c.unit;
-          if (off > 0) off -= c.unit;
-          c.tp.setAttribute('startOffset', off.toFixed(1));
-        });
-      };
-      var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(paint); } };
-      measure();
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); paint(); });
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', function () { measure(); onScroll(); });
-      paint();
-    }
+    view.addEventListener('click', event => {
+      if (event.target === view || event.target.closest('button')) view.close();
+    });
   }
+  const outcome = root.querySelector('.onu-form__done, .onu-form__errors');
+  if (outcome) {
+    outcome.tabIndex = -1;
+    outcome.focus();
+    outcome.scrollIntoView({ block: 'center' });
+  }
+  }
+  document.querySelectorAll('[data-onu-club]').forEach(attach);
+  document.addEventListener('shopify:section:load', event => attach(event.target.querySelector('[data-onu-club]')));
 })();

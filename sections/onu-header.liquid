@@ -1,0 +1,64 @@
+{% capture club_url %}{% render 'onu-club-url' %}{% endcapture %}
+{% assign menu = section.settings.menu %}
+<div class="on-top on">
+  {% if section.settings.notice != blank and club_url != blank %}
+    <a class="on-notice" href="{{ club_url }}">{{ section.settings.notice | escape }} <span aria-hidden="true">↗</span></a>
+  {% endif %}
+  <div class="on-bar on-wrap">
+    <nav aria-label="Main navigation" class="on-nav">
+      <details class="on-menu" data-on-pop>
+        <summary aria-label="Shop and site menu">
+          <svg class="on-burger" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg>
+          <span>Shop</span><svg class="on-chevron" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </summary>
+        <div class="on-pop on-menu-panel">
+          {% for link in menu.links %}
+            <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+            {% for child in link.links %}
+              <a class="on-child" href="{{ child.url }}">{{ child.title | escape }}</a>
+            {% endfor %}
+          {% endfor %}
+          {% if club_url != blank %}<a href="{{ club_url }}">Membership</a>{% endif %}
+          {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">My account</a>{% endif %}
+        </div>
+      </details>
+      <a class="on-desktop" href="{{ collections['new-arrivals'].url | default: routes.all_products_collection_url }}">New arrivals</a>
+      {% if club_url != blank %}<a class="on-desktop" href="{{ club_url }}">Membership</a>{% endif %}
+    </nav>
+    <a class="on-word" href="{{ routes.root_url }}" aria-label="{{ shop.name | escape }}">
+      {% if section.settings.use_logo and settings.logo != blank %}
+        {{ settings.logo | image_url: width: 540 | image_tag: widths: '240,360,540', sizes: '225px', loading: 'eager' }}
+      {% else %}Onesie <i>Nation</i><sup>USA</sup>{% endif %}
+    </a>
+    <div class="on-tools">
+      <details data-on-pop class="on-find">
+        <summary aria-label="Search">
+          <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg>
+        </summary>
+        <form class="on-pop" action="{{ routes.search_url }}" method="get" role="search">
+          <input type="search" name="q" placeholder="Search the store" aria-label="Search the store" required>
+          <button class="on-button">Search</button>
+        </form>
+      </details>
+      {% if shop.customer_accounts_enabled %}
+        <a class="on-desktop" href="{{ routes.account_url }}" aria-label="My account">
+          <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        </a>
+      {% endif %}
+      <a href="{{ routes.cart_url }}" aria-label="Shopping bag, {{ cart.item_count }} items" class="on-bag">
+        <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3"/></svg>
+        <span class="js-cart-count" aria-live="polite">{{ cart.item_count }}</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Store navigation",
+  "settings": [
+    {"type":"link_list","id":"menu","label":"Store menu","default":"main-menu"},
+    {"type":"text","id":"notice","label":"Club announcement","default":"Atlanta Wellness & Social Club  ·  Join the Nation"},
+    {"type":"checkbox","id":"use_logo","label":"Use uploaded logo instead of wordmark","default":false}
+  ]
+}
+{% endschema %}

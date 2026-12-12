@@ -1,198 +1,70 @@
-{% comment %}
-Assign some variable from configuration in theme customize
-{% endcomment %}
-
-{%- assign top_banner_is_disabled = settings.top_banner_disable -%}
-{%- assign topbar_is_disabled = settings.collection_top_bar_disable -%}
-{%- assign toolbar_is_disabled = settings.toolbar_disable -%}
-
-{%- assign layout = settings.collection_layout -%}
-{%- if layout == 'fullwidth' -%}
-  {%- assign is_full_layout = true -%}
-{%- else -%}
-  {%- assign is_full_layout = false -%}
-{%- endif -%}
-
-{%- assign mobile_2_cols_enable = settings.two_cols_layout_enable -%}
-
-{%- assign column_number_w_sidebar = settings.column_number_with_sidebar | plus: 0 -%}
-{%- assign column_number_wo_sidebar = settings.column_number_without_sidebar | plus: 0 -%}
-{%- if is_full_layout -%}
-  {%- assign column_number = column_number_wo_sidebar -%}
-{%- else -%}
-  {%- assign column_number = column_number_w_sidebar -%}
-{%- endif -%}
-
-{%- assign grid_style = settings.collection_grid_style -%}
-
-{% comment %}
-Fix number of item_per_page to hide (not fix, just a hack) bug with metro grid.
-The height of images is calculated by css calc() and then is rounded up/down
-depend on browsers. It causes 1px diff of height between 2 small images with
-1 big image and further causes masonry calculate wrong position of grid items.
-Default: 12
-{% endcomment %}
-{%- assign item_per_page = 12 -%}
-{%- if grid_style == 'metro' -%}
-  {%- if column_number == 4 or column_number == 6 -%}
-    {%- assign item_per_page = 18 -%}
-  {%- elsif column_number == 5 -%}
-    {%- assign item_per_page = 14 -%}
-  {%- endif -%}
-{%- else -%}
-  {%- if column_number == 5 -%}
-    {%- assign item_per_page = 15 -%}
-  {%- endif -%}
-{%- endif -%}
-
-{% comment %}
-base_product_item_wrapper - Used to set classes for product item on small devices.
-extra_product_item_wrapper - Used to set classes for product item on bigger devices.
-Used in snippets/product-item.liquid
-{% endcomment %}
-{%- assign base_product_item_wrapper = 'grid__item medium--one-third' -%}
-{%- if mobile_2_cols_enable -%}
-  {%- assign base_product_item_wrapper = base_product_item_wrapper | append: ' small--one-half' -%}
-{%- endif -%}
-
-{%- unless grid_style == 'metro' -%}
-  {%- case column_number -%}
-    {%- when 2 -%}
-      {%- assign extra_product_item_wrapper = 'large-up--one-half' -%}
-    {%- when 3 -%}
-      {%- assign extra_product_item_wrapper = 'large-up--one-third' -%}
-    {%- when 4 -%}
-      {%- assign extra_product_item_wrapper = 'large-up--one-quarter' -%}
-    {%- when 5 -%}
-      {%- assign extra_product_item_wrapper = 'large-up--one-fifth' -%}
-    {%- when 6 -%}
-      {%- assign extra_product_item_wrapper = 'large-up--one-sixth' -%}
-  {%- endcase -%}
-{%- endunless -%}
-
-{% comment %}
-Set image size to use for product based on number of column numbers
-{% endcomment %}
-{%- if column_number >= 5 -%}
-  {%- assign image_size = '480x480' -%}
-{%- elsif column_number == 4 -%}
-  {%- assign image_size = '600x600' -%}
-{%- else -%}
-  {%- assign image_size = '1024x1024' -%}
-{%- endif -%}
-
-{% comment %} ----------*** Markup start here ***---------- {% endcomment %}
-{%- unless top_banner_is_disabled -%}
-  <section class="collection-top-banner">
-    {% section 'collection-slideshow' %}
-  </section>
-{%- endunless -%}
-
-<div class="page-width">
-  <div class="page-content page-content--{{ layout }}">
-  {%- unless is_full_layout -%}
-    <div class="grid">
-      <div class="js-filter-wrapper grid__item large-up--one-quarter medium-down--hide {% if layout == 'right_sidebar' %}large-up--push-three-quarters{% endif %}">
-        {% section 'collection-sidebar' %}
-      </div>
-
-      <div class="grid__item large-up--three-quarters {% if layout == 'right_sidebar' %}large-up--pull-one-quarter{% endif %}">
-  {%- endunless -%}
-
-    {%- unless topbar_is_disabled -%}
-      {% include 'collection-top-bar' %}
-    {%- endunless -%}
-
-    <section class="collection-content">
-      {%- unless toolbar_is_disabled and layout != 'fullwidth' -%}
-        {% include 'collection-toolbar' %}
-      {%- endunless -%}
-
-      {% paginate collection.products by item_per_page %}
-
-        <div class="grid grid--{{- grid_style -}} {% unless grid_style == 'normal' %} js-grid-masonry{% else %} grid--uniform{% endunless %}">
-          {%- for product in collection.products -%}
-            {%- if grid_style == 'metro' -%}
-              {%- if column_number == 2 -%}
-                {%- assign metro_surplus = forloop.index | modulo: 3 -%}
-              {%- else -%}
-                {%- assign metro_surplus = forloop.index | modulo: item_per_page -%}
-              {%- endif -%}
-
-              {%- case column_number -%}
-                {%- when 2 -%}
-                  {%- if metro_surplus == 0 -%}
-                    {%- assign image_size = '2048x2048' -%}
-                    {%- assign extra_product_item_wrapper = 'large-up--one-whole grid--metro__item--big' -%}
-                  {%- else -%}
-                    {%- assign image_size = '1024x1024' -%}
-                    {%- assign extra_product_item_wrapper = 'large-up--one-half' -%}
-                  {%- endif -%}
-
-                {%- when 3 -%}
-                  {%- if metro_surplus == 2 or metro_surplus == 7 -%}
-                    {%- assign image_size = '1024x1024' -%}
-                    {%- assign extra_product_item_wrapper = 'large-up--two-thirds grid--metro__item--big' -%}
-                  {%- else -%}
-                    {%- assign image_size = '600x600' -%}
-                    {%- assign extra_product_item_wrapper = 'large-up--one-third' -%}
-                  {%- endif -%}
-
-                {%- when 4 -%}
-                  {%- if metro_surplus == 2 or metro_surplus == 10 -%}
-                    {%- assign image_size = '1024x1024' -%}
-                    {%- assign extra_product_item_wrapper = 'large-up--one-half grid--metro__item--big' -%}
-                  {%- else -%}
-                    {%- assign image_size = '600x600' -%}
-                    {%- assign extra_product_item_wrapper = 'large-up--one-quarter' -%}
-                  {%- endif -%}
-
-                {%- when 5 -%}
-                  {%- if metro_surplus == 2 or metro_surplus == 6 -%}
-                    {%- assign image_size = '1024x1024' -%}
-                    {%- assign extra_product_item_wrapper = 'large-up--two-fifths grid--metro__item--big' -%}
-                  {%- else -%}
-                    {%- assign image_size = '600x600' -%}
-                    {%- assign extra_product_item_wrapper = 'large-up--one-fifth' -%}
-                  {%- endif -%}
-
-                {%- when 6 -%}
-                  {%- if metro_surplus == 2 or metro_surplus == 11 -%}
-                    {%- assign image_size = '1024x1024' -%}
-                    {%- assign extra_product_item_wrapper = 'large-up--one-third grid--metro__item--big' -%}
-                  {%- else -%}
-                    {%- assign image_size = '480x480' -%}
-                    {%- assign extra_product_item_wrapper = 'large-up--one-sixth' -%}
-                  {%- endif -%}
-              {%- endcase -%}
-            {%- endif -%}
-
-            {% include 'product-item' %}
-
-          {%- else -%}
-            <div class="grid__item one-whole">
-              <p>{{ 'general.extras.no_item_available' | t }}</p>
-            </div>
-          {%- endfor -%}
-        </div>
-
-        {% if paginate.pages > 1 %}
-          {% include 'pagination' %}
-        {% endif %}
-      {% endpaginate %}
-    </section>
-  {%- unless is_full_layout -%}
-      </div>
-    </div>
-  {%- endunless -%}
+<div class="on on-catalog on-wrap on-section">
+  <div class="on-heading">
+    <h1>{% if collection.handle == 'all' %}Shop all{% else %}{{ collection.title | escape }}{% endif %}</h1>
+    <span>{{ collection.products_count }} {{ collection.products_count | pluralize: 'product', 'products' }}</span>
   </div>
-</div>
-
-<div class="collection-sidebar--full-layout" id="full-layout-filter-drawer">
-  {%- if is_full_layout -%}
-    {% section 'collection-sidebar' %}
-  {%- endif -%}
-  <a class="filter-drawer__close" href="javascript:;">
-    {% include 'icon-close' %}
-  </a>
+  {% if collection.description != blank %}<div class="rte">{{ collection.description }}</div>{% endif %}
+  <nav class="on-shelves" aria-label="Collections">
+    <a href="{{ routes.all_products_collection_url }}"{% if collection.handle == 'all' %} aria-current="page"{% endif %}>Shop all</a>
+    {% for link in linklists['main-menu'].links %}
+      {% for child in link.links %}
+        <a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+      {% endfor %}
+    {% endfor %}
+  </nav>
+  <div class="on-toolbar">
+    <form class="on-refine" method="get">
+      {% for filter in collection.filters %}
+        {% if filter.type == 'list' or filter.type == 'boolean' %}
+          <details class="on-filter" data-on-pop>
+            <summary>{{ filter.label | escape }}{% if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif %} ﹀</summary>
+            <div class="on-pop">
+              {% for value in filter.values %}
+                <label>
+                  <input type="checkbox" name="{{ value.param_name }}" value="{{ value.value | escape }}"{% if value.active %} checked{% elsif value.count == 0 %} disabled{% endif %}>
+                  {{ value.label | escape }} ({{ value.count }})
+                </label>
+              {% endfor %}
+              <button type="submit" class="on-button">Apply</button>
+            </div>
+          </details>
+        {% elsif filter.type == 'price_range' %}
+          <details class="on-filter" data-on-pop>
+            <summary>{{ filter.label | escape }} ({{ cart.currency.iso_code }}) ﹀</summary>
+            <div class="on-pop">
+              <label>From <input type="number" min="0" step=".01" name="{{ filter.min_value.param_name }}" {% if filter.min_value.value %}value="{{ filter.min_value.value | divided_by: 100.0 }}"{% endif %}></label>
+              <label>To <input type="number" min="0" step=".01" name="{{ filter.max_value.param_name }}" {% if filter.max_value.value %}value="{{ filter.max_value.value | divided_by: 100.0 }}"{% endif %}></label>
+              <button type="submit" class="on-button">Apply</button>
+            </div>
+          </details>
+        {% endif %}
+      {% endfor %}
+      {% assign selected_sort = collection.sort_by | default: collection.default_sort_by %}
+      <select class="on-input" name="sort_by" aria-label="Sort by">
+        {% for option in collection.sort_options %}
+          <option value="{{ option.value | escape }}"{% if option.value == selected_sort %} selected{% endif %}>{{ option.name | escape }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="on-link">Sort</button>
+      <a href="{{ collection.url }}">Reset</a>
+    </form>
+    {% if pages['size-chart'] != blank %}<a class="on-link" href="{{ pages['size-chart'].url }}">Size guide ↗</a>{% endif %}
+  </div>
+  {% paginate collection.products by 24 %}
+    <div class="on-rack">
+      {% for item in collection.products %}
+        {% assign priority = false %}{% if forloop.index <= 4 %}{% assign priority = true %}{% endif %}
+        {% render 'onu-item', item: item, priority: priority %}
+      {% else %}
+        <p>No matches. <a class="on-link" href="{{ routes.all_products_collection_url }}">Browse all products</a></p>
+      {% endfor %}
+    </div>
+    {% if paginate.pages > 1 %}
+      <nav class="on-pages" aria-label="Pagination">
+        {% if paginate.previous %}<a href="{{ paginate.previous.url }}">← Previous</a>{% endif %}
+        <span>Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+        {% if paginate.next %}<a href="{{ paginate.next.url }}">Next →</a>{% endif %}
+      </nav>
+    {% endif %}
+  {% endpaginate %}
 </div>

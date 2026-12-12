@@ -1,0 +1,22 @@
+{% doc %}
+  A linked item from the store catalogue.
+  @param {product} item - Product to display
+  @param {boolean} [priority] - Eagerly load the top row
+{% enddoc %}
+{% assign loading = 'lazy' %}
+{% if priority %}{% assign loading = 'eager' %}{% endif %}
+<a class="on-item" href="{{ item.url }}">
+  <div class="on-item-photo">
+    {% if item.featured_image %}
+      {{ item.featured_image | image_url: width: 960 | image_tag: widths: '200,320,420,540,720,960', sizes: '(max-width: 760px) 47vw, 24vw', loading: loading }}
+    {% else %}
+      {{ 'product-1' | placeholder_svg_tag }}
+    {% endif %}
+    {% unless item.available %}<span>Sold out</span>
+    {% elsif item.compare_at_price > item.price %}<span>Sale</span>{% endunless %}
+  </div>
+  <div class="on-item-data">
+    <h3>{{ item.title | escape }}</h3>
+    <p>{% if item.price_varies %}From {% endif %}{{ item.price | money }} {% if item.compare_at_price > item.price and item.price_varies == false %}<s>{{ item.compare_at_price | money }}</s>{% endif %}</p>
+  </div>
+</a>

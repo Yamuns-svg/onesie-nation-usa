@@ -1,16 +1,16 @@
 {% include 'vncpc' %}<div class="page__header page__header--small" {% if settings.page_header_image %}style="background-image: url({{ settings.page_cart_header_image | img_url: 'master' }});"{% endif %}>
   <div class="page-width">
     <header class="text-center">
-      <h2 class="page__title">{{ 'cart.general.title' | t }}</h2>
+      <h1 class="page__title">{{ 'cart.general.title' | t }}</h1>
       {% include 'breadcrumbs' %}
     </header>
   </div>
 </div>
 
-<div class="page-width">
+<div class="page-width on-cart">
   {% if cart.item_count > 0 %}
   <div class="cart">
-    <form action="/cart" method="post" novalidate>
+    <form action="{{ routes.cart_url }}" method="post" novalidate>
       <table class="table responsive-table">
         <thead class="small--hide">
           <tr>
@@ -36,15 +36,9 @@
             <tr class="responsive-table-row">
               <td class="small-text-center" data-label="{{ 'customer.order.product' | t }}">
                 <a href="{{ item.url | within: collections.all }}">
-                  <img width="80" src="{{ item | img_url: '80x' }}"
-                    srcset="{{ item | img_url: '80x' | split:'?' | first }} 80w,
-                    {{ item | img_url: '118x150' | split:'?' | first }} 118w,
-                    {{ item | img_url: '235x300' | split:'?' | first }} 235w,
-                    {{ item | img_url: '768x980' | split:'?' | first }} 768w,
-                    {{ item | img_url: '803x1024' | split:'?' | first }} 803w,
-                    {{ item | img_url: '370x472' | split:'?' | first }} 370w,
-                    {{ item | img_url: 'master' | split:'?' | first }} 870w"
-                    alt="{{ item.title | escape }}" sizes="(max-width: 240px) 100vw, 240px">
+                  {% if item.image %}
+                    {{ item.image | image_url: width: 260 | image_tag: widths: '100,200,260', sizes: '100px', loading: 'eager', alt: item.title }}
+                  {% endif %}
                 </a>
               </td>
               <td>
@@ -79,18 +73,18 @@
                 {% endif %}
               </td>
               <td class="text-center small--text-right" data-label="{{ 'cart.label.price' | t }}">
-                {% if item.original_line_price != item.line_price %}
+                {% if item.original_line_price != item.final_line_price %}
                   <span class="visually-hidden">{{ 'cart.label.discounted_price' | t }}</span>
-                  {{ item.price | money }}
+                  {{ item.final_price | money }}
                   <span class="visually-hidden">{{ 'cart.label.original_price' | t }}</span>
                   <s>{{ item.original_price | money }}</s>
                 {% else %}
-                  {{ item.price | money }}
+                  {{ item.final_price | money }}
                 {% endif %}
               </td>
               <td class="text-center small--text-right" data-label="{{ 'cart.label.quantity' | t }}">
-                <div class="input-quantity js-quantity">
-                  <button type="button" class="input-quantity__button minus">
+                <div class="input-quantity on-qty">
+                  <button type="button" class="input-quantity__button minus" data-adjust="-1" aria-label="Decrease quantity">
                     {% include 'icon-minus' %}
                   </button>
                   <input type="number"
@@ -100,16 +94,16 @@
                          min="0"
                          class="input-quantity__value"
                          aria-label="{{ 'cart.general.item_quantity' | t }}">
-                  <button type="button" class="input-quantity__button plus">
+                  <button type="button" class="input-quantity__button plus" data-adjust="1" aria-label="Increase quantity">
                     {% include 'icon-plus' %}
                   </button>
                 </div>
               </td>
               <td class="text-center small--text-right" data-label="{{ 'cart.label.total' | t }}">
-                {{ item.line_price | money }}
+                {{ item.final_line_price | money }}
               </td>
               <td class="text-center small--text-right" data-label="{{ 'cart.label.remove' | t }}">
-                <a href="/cart/change?line={{ forloop.index }}&amp;quantity=0">
+                <a aria-label="Remove {{ item.product.title | escape }}" href="{{ routes.cart_change_url }}?line={{ forloop.index }}&amp;quantity=0">
                   {% include 'icon-close' %}
                 </a>
               </td>
@@ -144,6 +138,7 @@
             <p>{{ 'cart.general.shipping_at_checkout' | t }}</p>
           </div>
           <div class="cart__action">
+            <a href="{{ routes.all_products_collection_url }}">Continue shopping</a>
             <input type="submit" name="update" class="btn btn--outline" value="{{ 'cart.general.update' | t }}">
             <input type="submit" name="checkout" class="btn" value="{{ 'cart.general.checkout' | t }}">
           </div>
@@ -156,14 +151,14 @@
       {% comment %}
       Cart empty state
       {% endcomment %}
-      <div class="supports-cookies">
+      <div class="on-empty">
         <div class="cart__icon">
           {% include 'icon-cart-outline' %}
         </div>
         <div class="cart__text">
           <p>{{ 'cart.general.empty' | t }}</p>
         </div>
-        <a href="/collections/all" class="btn btn--outline btn--circled">{{ 'cart.general.continue_browsing' | t }}</a>
+        <a href="{{ routes.all_products_collection_url }}" class="btn btn--outline btn--circled">{{ 'cart.general.continue_browsing' | t }}</a>
       </div>
 
       {% comment %}
@@ -172,9 +167,7 @@
       Browser cookies are required to use the cart. If cookies aren't enabled in the
       browser a message is displayed prompting the user to enable them.
       {% endcomment %}
-      <div class="supports-no-cookies">
-        <p>{{ 'cart.general.cookies_required' | t }}</p>
-      </div>
+      <noscript><p>{{ 'cart.general.cookies_required' | t }}</p></noscript>
     </div>
   {% endif %}
 </div>
