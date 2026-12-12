@@ -18,45 +18,42 @@
     },
     "colors": {
       "type": "onu-colors",
-      "settings": {
-        "title": "Shop the colors"
-      },
       "blocks": {
         "espresso": {
           "type": "look",
           "settings": {
-            "title": "Espresso",
             "product": "the-espresso-collection",
+            "mockup": "onu-espresso-brown.webp",
             "photo": "shopify://shop_images/onu-espresso-martinis-and-mats-02.jpg",
-            "mockup": "onu-espresso-brown.webp"
+            "title": "Espresso"
           }
         },
         "citrus": {
           "type": "look",
           "settings": {
-            "title": "Citrus Glow",
             "product": "citrus-glow-collection",
+            "mockup": "onu-citrus-product.webp",
             "photo": "shopify://shop_images/onu-onesienation-43.jpg",
-            "mockup": "onu-citrus-product.webp"
+            "title": "Citrus Glow"
           }
         },
         "fairy": {
           "type": "look",
           "settings": {
-            "title": "Fairy Flare",
             "product": "untitled-feb6_18-12",
+            "mockup": "onu-fairy-flare.webp",
             "photo": "shopify://shop_images/onu-pilates-and-pastels-16.jpg",
             "crop": 71,
-            "mockup": "onu-fairy-flare.webp"
+            "title": "Fairy Flare"
           }
         },
         "muse": {
           "type": "look",
           "settings": {
-            "title": "Autumn Muse",
             "product": "golden-hour",
+            "mockup": "onu-autumn-muse.webp",
             "photo": "shopify://shop_images/onu-pumpkin-pilates-and-prosecco-01.jpg",
-            "mockup": "onu-autumn-muse.webp"
+            "title": "Autumn Muse"
           }
         }
       },
@@ -65,15 +62,13 @@
         "citrus",
         "fairy",
         "muse"
-      ]
+      ],
+      "settings": {
+        "title": "Shop the colors"
+      }
     },
     "edit": {
       "type": "onu-edit",
-      "settings": {
-        "collection": "new-arrivals",
-        "photo": "shopify://shop_images/onu-espresso-martinis-and-mats-44.jpg",
-        "title": "Shop new arrivals"
-      },
       "blocks": {
         "tracksuit": {
           "type": "product",
@@ -102,48 +97,50 @@
         "tracksuit",
         "icy",
         "rendezvous"
-      ]
+      ],
+      "settings": {
+        "collection": "new-arrivals",
+        "photo": "shopify://shop_images/onu-espresso-martinis-and-mats-44.jpg",
+        "title": "Shop new arrivals"
+      }
     },
     "services": {
       "type": "onu-services",
-      "settings": {
-        "title": "Here to help"
-      },
       "blocks": {
         "fit": {
           "type": "service",
           "settings": {
             "icon": "size",
+            "page": "size-chart",
             "title": "Size guide",
-            "caption": "Find your fit",
-            "page": "size-chart"
+            "caption": "Find your fit"
           }
         },
         "shipping": {
           "type": "service",
           "settings": {
             "icon": "delivery",
+            "page": "shipping-exchange-policy",
             "title": "Shipping & exchanges",
-            "caption": "Read our policy",
-            "page": "shipping-exchange-policy"
+            "caption": "Read our policy"
           }
         },
         "answers": {
           "type": "service",
           "settings": {
             "icon": "questions",
+            "page": "faqs",
             "title": "FAQs",
-            "caption": "Get quick answers",
-            "page": "faqs"
+            "caption": "Get quick answers"
           }
         },
         "contact": {
           "type": "service",
           "settings": {
             "icon": "mail",
+            "page": "contact-us",
             "title": "Contact us",
-            "caption": "Message the team",
-            "page": "contact-us"
+            "caption": "Message the team"
           }
         }
       },
@@ -152,13 +149,60 @@
         "shipping",
         "answers",
         "contact"
-      ]
+      ],
+      "settings": {
+        "title": "Here to help"
+      }
+    },
+    "album": {
+      "type": "onu-album",
+      "blocks": {
+        "pastels": {
+          "type": "event",
+          "settings": {
+            "title": "Pilates & Pastels",
+            "left": "shopify://shop_images/onu-pilates-and-pastels-21.jpg",
+            "middle": "shopify://shop_images/onu-pilates-and-pastels-43.jpg",
+            "right": "shopify://shop_images/onu-pilates-and-pastels-16.jpg"
+          }
+        },
+        "espresso": {
+          "type": "event",
+          "settings": {
+            "title": "Espresso Martinis & Mats",
+            "left": "shopify://shop_images/onu-espresso-martinis-and-mats-02.jpg",
+            "middle": "shopify://shop_images/onu-espresso-martinis-and-mats-42.jpg",
+            "right": "shopify://shop_images/onu-espresso-martinis-and-mats-29.jpg"
+          }
+        },
+        "dots": {
+          "type": "event",
+          "settings": {
+            "title": "Polka Dots & Prosecco",
+            "left": "shopify://shop_images/onu-polka-dots-and-prosecco-27.jpg",
+            "middle": "shopify://shop_images/onu-polka-dots-and-prosecco-09.jpg",
+            "right": "shopify://shop_images/onu-polka-dots-and-prosecco-21.jpg"
+          }
+        }
+      },
+      "block_order": [
+        "pastels",
+        "espresso",
+        "dots"
+      ],
+      "settings": {}
+    },
+    "sign": {
+      "type": "onu-sign",
+      "settings": {}
     }
   },
   "order": [
     "campaign",
     "colors",
     "edit",
+    "album",
+    "sign",
     "services"
   ]
 }

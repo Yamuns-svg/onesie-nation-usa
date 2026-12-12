@@ -50,11 +50,11 @@
   <div class="nav-holder">
     <div class="mast">
       <a class="brand" href="{{ routes.root_url }}{% if template.suffix == 'lookbook' %}?view=lookbook{% endif %}" aria-label="{{ shop.name | escape }} home">
-        {% if brand != blank %}
+        {% if template.suffix == 'lookbook' and section.settings.logo == blank %}{% render 'onu-varsity' %}{% elsif brand != blank %}
           {{ brand | image_url: width: 520 | image_tag: widths: '180, 280, 400, 520', sizes: '180px', loading: 'eager', alt: shop.name }}
         {% else %}{{ shop.name | escape }}{% endif %}
       </a>
-      <nav class="navlinks" aria-label="Shop">{{ links }}</nav>
+      <nav class="navlinks" aria-label="Shop">{{ links }}<a href="#yearbook">Yearbook</a></nav>
       <div class="utilities">
         <span class="market">
           {{ localization.country | image_url: width: 40 | image_tag: alt: localization.country.name, loading: 'eager' }}
@@ -86,7 +86,7 @@
             <span class="when-open">{% render 'onu-symbol', icon: 'close' %}</span>
           </summary>
           <nav class="panel" aria-label="Mobile navigation">
-            {{ links }}
+            {{ links }}<a href="#yearbook">Yearbook</a>
             {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">My account</a>{% endif %}
           </nav>
         </details>

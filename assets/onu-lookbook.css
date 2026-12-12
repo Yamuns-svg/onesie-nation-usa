@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Graduate&display=swap');
 /* Only loaded by the alternate Onesie Nation homepage. */
 .onu {
   --paper: #fcf7ef;
@@ -214,3 +215,98 @@
 .onu .campaign-link img[src*="muse-duo"] { object-position:80% center }
 .onu .muse-lead .campaign-action { right:12px; bottom:12px; padding:14px 12px; font-size:11px }
 }
+
+/* ONU yearbook */
+.onu {--ink:#421c34;--aqua:#78cccd;--pink:#ffa0d4;--pen:'Caveat','Segoe Print',cursive;--team:'Graduate',Rockwell,Georgia,serif;--paper:#fff9f0}
+.onu .notice{background:var(--aqua);color:#241729;font-weight:600;height:39px;border-bottom:3px double #401b3444}
+.onu .mast{background:#fff9ef;color:var(--ink);border-bottom:1px solid #48193629}
+.onu .brand{width:clamp(145px,15vw,229px)}
+.onu .onu-letters{display:block;width:100%;height:auto;filter:drop-shadow(1px 2px 0 var(--pink))}
+.onu .navlinks{font-weight:600;gap:1.6vw}
+.onu .navlinks a:last-child{font:700 24px var(--pen);transform:rotate(-6deg);color:#862352}
+.onu .ink-heart,.onu .ink-note{position:absolute;color:#772044;pointer-events:none}
+.onu .ink-heart{width:5%;left:38%;top:15%;transform:rotate(14deg)}
+.onu .ink-note{font:700 2.7vw var(--pen);left:6%;bottom:11%;transform:rotate(-12deg)}
+.onu .muse-lead .campaign-action,.onu .end-form button,.onu .tools [data-save]{background:var(--ink);color:#fff9ef;box-shadow:3px 3px var(--aqua);border-radius:2px}
+.onu .muse-lead:hover .campaign-action{background:#732549}
+.onu .campaign h2{font-family:var(--team);font-size:7vw}
+.onu .chapter{display:flex;align-items:center;justify-content:center;gap:2vw;padding:clamp(32px,4.4vw,80px) 0 3.6vw;position:relative;background:var(--paper);isolation:isolate}
+.onu .chapter:before,.onu .chapter:after{content:'';flex:1;border-block:2px solid var(--aqua);height:8px}
+.onu .chapter i{font:20px var(--team);border:1.5px solid;border-radius:50%;padding:8px 12px;transform:rotate(-12deg)}
+.onu .chapter h2,.onu .sign-page h2{font:400 clamp(28px,4.3vw,78px)/1.05 var(--team);letter-spacing:-.045em;text-transform:uppercase}
+.onu .chapter span,.onu .pen,.onu .vote,.onu .spread h3{font:700 clamp(24px,2.6vw,52px)/1.1 var(--pen);transform:rotate(-6deg);color:#96245d}
+.onu .colors{background:var(--paper);padding:1vw 3vw 5vw;gap:1.3vw}
+.onu .color-tile.mockup{background:#f4dde6;aspect-ratio:3/4.5;padding-bottom:0;color:var(--ink)}
+.onu .color-tile.mockup:nth-child(2){background:#ffeac7}
+.onu .color-tile.mockup:nth-child(3){background:#eae3fa}
+.onu .color-tile.mockup:nth-child(4){background:#d5f1ed}
+.onu .color-tile.mockup .flat{mix-blend-mode:multiply}
+.onu .color-tile.mockup div{background:var(--paper);width:100%;padding:16px 0 0;z-index:2}
+.onu .color-tile.mockup h2{font:400 clamp(18px,1.8vw,34px) var(--team);letter-spacing:-.04em}
+.onu .color-tile.mockup .memory{position:absolute;inset:0;opacity:0;object-fit:cover;padding:0;transition:opacity .34s}
+.onu .mockup:is(:hover,:focus-visible) .memory{opacity:1}
+.onu .muse-edit{gap:0}
+.onu .edit{background:#fff0f4}
+.onu .vote{margin:-1vw auto 1.5vw}
+.onu .rail{padding-block:4vw;gap:3vw}
+.onu .look-frame{margin-bottom:0}
+.onu .look .outline{border:none;font-weight:600;text-transform:none}
+.onu .album{background-color:#fffaf0;background-image:linear-gradient(#69bdb533 1px,transparent 1px),linear-gradient(90deg,#69bdb533 1px,transparent 1px);background-size:26px 26px;text-align:center;padding-bottom:4vw;overflow:hidden}
+.onu .album .chapter{background:transparent}
+.onu .prints{display:grid;align-items:center;grid-template-columns:1fr 1.85fr 1fr;padding:2vw 6vw 4vw;gap:1vw}
+.onu .prints figure{position:relative;padding:1vw 1vw 2.8vw;background:white;box-shadow:0 5px 16px #41233426;transform:rotate(-6deg)}
+.onu .prints figure:nth-child(2){transform:rotate(2deg);z-index:1}
+.onu .prints figure:last-child{transform:rotate(7deg)}
+.onu .prints figure:before{content:'';position:absolute;left:32%;top:-.85vw;width:36%;height:2vw;background:#ffa0d4be;transform:rotate(-5deg)}
+.onu .prints figure:nth-child(2):before{background:#78cccdbb}
+.onu .prints img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.onu .prints figure:nth-child(2) img{aspect-ratio:3/2}
+.onu .spread h3{transform:rotate(-3deg);font-size:clamp(30px,4vw,76px)}
+.onu .turn,.onu .tools{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:20px;font:16px var(--team)}
+.onu .turn button{width:46px;height:46px;border:1px solid;border-radius:50%;display:grid;place-items:center;background:#fff9ef}
+.onu .turn button:hover{background:var(--pink)}
+.onu .turn svg{width:22px;height:22px}
+.onu .sign-page{background:#ffd7e9;padding:6vw 8vw;display:grid;grid-template-columns:1fr 1.15fr;gap:6vw;align-items:center}
+.onu .sign-page h2{margin:15px 0}
+.onu .sign-page p{max-width:39ch;margin-bottom:20px;font-size:16px}
+.onu .paper{padding:7%;background:#fffaf0;box-shadow:4px 6px 0 #421c34;transform:rotate(1deg)}
+.onu .paper .onu-letters{width:50%;margin:auto}
+.onu .paper canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:repeating-linear-gradient(transparent 0 calc(25% - 1px),#78cccd  calc(25% - 1px) 25%)}
+.onu .tools{font:600 14px var(--onu-type,Arial);justify-content:space-between}
+.onu .tools button{padding:12px 16px}
+.onu .tools button:disabled{opacity:.55;cursor:default}
+.onu .assistance{background:#cef0ed}
+.onu .end{background:var(--paper);border-top:5px double var(--aqua)}
+.onu .end h2{font:19px var(--team)}
+@media(max-width:1320px){.onu .navlinks{display:none}.onu .mast{grid-template-columns:1fr auto}.onu .utilities .mobile-menu{display:block}}
+@media(max-width:749px){
+.onu .notice{height:40px;font-size:11px}
+.onu .ink-note{left:6%;top:6%;bottom:auto;font-size:7vw;color:#4c1833}
+.onu .ink-heart{left:auto;right:10%;top:17%;width:13%}
+.onu .chapter{padding:36px 0 47px;gap:10px}
+.onu .chapter span{position:absolute;bottom:14px;right:12%;font-size:23px}
+.onu .chapter i{font-size:14px;padding:6px 9px}
+.onu .colors{gap:23px 9px;padding:8px 3vw 32px}
+.onu .color-tile.mockup{aspect-ratio:3/5}
+.onu .color-tile.mockup h2{font-size:16px}
+.onu .campaign h2{font-size:12vw}
+.onu .rail{padding-block:28px;gap:12px}
+.onu .vote{margin:5px auto}
+.onu .album{padding-bottom:32px}
+.onu .prints{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4%;padding:2vw 6vw 7vw}
+.onu .prints figure{width:43%;padding:2vw 2vw 6vw}
+.onu .prints figure:nth-child(2){width:96%;order:-1;margin-bottom:-3vw;z-index:0}
+.onu .prints figure:before{height:4vw;top:-1vw}
+.onu .sign-page{display:block;padding:42px 6vw}
+.onu .paper{margin-top:30px}
+.onu .paper canvas{min-height:120px}
+.onu .end h2{font-size:16px}
+}
+@media(min-width:750px) and (max-width:1200px){
+.onu .ink-note{top:10%;bottom:auto}
+.onu .muse-lead .campaign-action{bottom:6%;padding:10px 14px;font-size:12px}
+}
+@media(max-width:749px){.onu .muse-lead .campaign-action{right:16%;bottom:12px}}
+@media(max-width:365px){.onu .muse-lead .campaign-action{right:6px;bottom:68px}}
+.onu .paper{transform:none}
+.onu .color-tile.mockup .memory{height:81%;object-position:50% 25%}

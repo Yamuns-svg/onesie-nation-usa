@@ -1,3 +1,4 @@
+<div class="chapter"><i>02</i><h2>Off the clock</h2><span>meet me after class!</span></div>
 {%- assign featured = section.settings.collection -%}
 <section class="edit" aria-label="{{ section.settings.title | escape }}">
   <a href="{{ featured.url | default: routes.all_products_collection_url }}" class="edit-main">
@@ -21,6 +22,7 @@
                 {{ shot | image_url: width: 1300 | image_tag: widths: '360, 540, 720, 900, 1080, 1300', sizes: '(max-width: 749px) 65vw, 33vw', loading: 'lazy', alt: '' }}
               </div>
             {% endif %}
+            <p class="vote">{% case forloop.index %}{% when 1 %}Best dressed{% when 2 %}Coolest in class{% when 3 %}Most likely to turn heads{% endcase %}</p>
             <div class="outline">
               {{ block.settings.title | default: item.title | escape }}
               <span aria-hidden="true"> / </span>

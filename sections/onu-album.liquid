@@ -1,0 +1,21 @@
+<section id="yearbook" class="album" aria-label="ONU event yearbook">
+  <div class="chapter"><i>03</i><h2>The yearbook</h2><span>you had to be there!</span></div>
+  {% assign slots = 'left,middle,right' | split: ',' %}
+  {% for block in section.blocks %}
+    <article class="spread" {% unless forloop.first %}hidden{% endunless %} {{ block.shopify_attributes }}>
+      <div class="prints">
+      {% for slot in slots %}
+        {% assign shot = block.settings[slot] %}
+        {% if shot %}
+        <figure>{{ shot | image_url: width: 1100 | image_tag: widths: '320,520,780,1100', sizes: '(max-width:749px) 80vw, 40vw', loading: 'lazy', alt: block.settings.title }}</figure>
+        {% endif %}
+      {% endfor %}
+      </div>
+      <h3>{{ block.settings.title | escape }}</h3>
+    </article>
+  {% endfor %}
+  <div class="turn"><button aria-label="Previous event" data-turn="-1">{% render 'onu-symbol', icon: 'prev' %}</button><span aria-live="polite">01 / 0{{ section.blocks.size }}</span><button aria-label="Next event" data-turn="1">{% render 'onu-symbol', icon: 'next' %}</button></div>
+</section>
+{% schema %}
+{"name":"ONU Yearbook","max_blocks":9,"blocks":[{"type":"event","name":"Event spread","settings":[{"type":"text","id":"title","label":"Event name"},{"type":"image_picker","id":"left","label":"Left print"},{"type":"image_picker","id":"middle","label":"Group photo"},{"type":"image_picker","id":"right","label":"Right print"}]}]}
+{% endschema %}

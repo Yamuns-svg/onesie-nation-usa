@@ -1,3 +1,5 @@
+<div class="chapter"><i>01</i><h2>Class colors</h2><span>pick your favorite ♡</span></div>
+{% assign moments = 'onu-espresso-martinis-and-mats-02.jpg|onu-onesienation-43.jpg|onu-pilates-and-pastels-21.jpg|onu-pumpkin-pilates-and-prosecco-01.jpg' | split: '|' %}
 <section class="colors" aria-label="{{ section.settings.title | escape }}">
   {% for block in section.blocks %}
     {% liquid
@@ -8,9 +10,13 @@
       <a href="{{ item.url }}" class="color-tile{% if block.settings.mockup != blank %} mockup{% endif %}" style="--crop: {{ block.settings.crop }}%" {{ block.shopify_attributes }}>
         {% assign mockup = block.settings.mockup %}
         {% if mockup != blank %}
-          <img class="cover" width="1122" height="1402" src="{{ mockup | asset_url }}" loading="lazy" alt="">
+          <img class="cover flat" width="1122" height="1402" src="{{ mockup | asset_url }}" loading="lazy" alt="">
         {% elsif shot != blank %}
           {{ shot | image_url: width: 1100 | image_tag: class: 'cover', sizes: '(max-width: 749px) 50vw, 25vw', widths: '240, 360, 480, 640, 800, 1100', alt: '', loading: 'lazy' }}
+        {% endif %}
+        {% assign memory = moments[forloop.index0] %}
+        {% if images[memory] != blank %}
+          {{ images[memory] | image_url: width: 640 | image_tag: class: 'memory', loading: 'lazy', alt: '' }}
         {% endif %}
         <div>
           <h2>{{ block.settings.title | default: item.title | escape }}</h2>
