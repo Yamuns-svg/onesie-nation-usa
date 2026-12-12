@@ -1,0 +1,41 @@
+{%- liquid
+  assign hero = section.settings.photo
+  assign portrait = section.settings.portrait | default: hero
+  assign target = section.settings.collection
+  assign heading = section.settings.title
+-%}
+<div class="campaign">
+  <a href="{{ target.url | default: routes.all_products_collection_url }}" class="campaign-link">
+    {% if hero != blank %}
+      <picture>
+        {% if portrait != hero %}
+          <source media="(max-width: 749px)" sizes="100vw"
+            srcset="{{ portrait | image_url: width: 450 }} 450w, {{ portrait | image_url: width: 780 }} 780w, {{ portrait | image_url: width: 1125 }} 1125w">
+        {% endif %}
+        {{ hero | image_url: width: 2400 | image_tag: widths: '750, 1000, 1280, 1600, 2000, 2400', sizes: '100vw', alt: '', class: 'cover', loading: 'eager', fetchpriority: 'high' }}
+      </picture>
+    {% endif %}
+    <h1>
+      {% if heading == 'In Motion' and section.settings.lettering %}
+        <span class="sr">{{ heading }}</span>
+        {% render 'onu-motion' %}
+      {% else %}
+        <span class="campaign-type">{{ heading | escape }}</span>
+      {% endif %}
+    </h1>
+    <span class="campaign-action line">{{ section.settings.label | default: target.title | escape }}</span>
+  </a>
+</div>
+{% schema %}
+{
+  "name": "Campaign",
+  "settings": [
+    {"type":"image_picker","id":"photo","label":"Wide photograph"},
+    {"type":"image_picker","id":"portrait","label":"Mobile photograph"},
+    {"type":"text","id":"title","label":"Campaign title","default":"In Motion"},
+    {"type":"checkbox","id":"lettering","label":"Use In Motion artwork on desktop when the title matches","default":true},
+    {"type":"text","id":"label","label":"Link label","default":"Shop Pilates Essentials"},
+    {"type":"collection","id":"collection","label":"Destination collection"}
+  ]
+}
+{% endschema %}

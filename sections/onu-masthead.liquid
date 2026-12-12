@@ -1,0 +1,114 @@
+{%- liquid
+  assign font = section.settings.typeface
+  assign bold = font | font_modify: 'weight', 'bold'
+  assign brand = section.settings.logo | default: settings.logo
+  assign new_url = routes.all_products_collection_url
+  assign training_url = routes.all_products_collection_url
+  assign size_url = routes.all_products_collection_url
+  for link in section.settings.menu.links
+    if link.url contains 'size-chart'
+      assign size_url = link.url
+    endif
+    for item in link.links
+      if item.url contains 'new-arrivals'
+        assign new_url = item.url
+      elsif item.url contains 'pilates-essentials'
+        assign training_url = item.url
+      endif
+    endfor
+  endfor
+-%}
+{% style %}
+  {{ font | font_face: font_display: 'swap' }}
+  {% if bold %}{{ bold | font_face: font_display: 'swap' }}{% endif %}
+  .onu { --onu-type: {{ font.family }}, {{ font.fallback_families }}; }
+{% endstyle %}
+{%- capture links -%}
+  {%- for link in section.settings.menu.links -%}
+    {%- if link.links != blank -%}
+      {%- for item in link.links -%}
+        {%- unless item.url == routes.all_products_collection_url -%}
+          <a href="{{ item.url }}">{{ item.title | escape }}</a>
+        {%- endunless -%}
+      {%- endfor -%}
+      <a href="{{ link.url }}">{{ section.settings.shop_label | escape }}</a>
+    {%- elsif link.url != routes.root_url -%}
+      <a class="mobile-link" href="{{ link.url }}">{{ link.title | downcase | capitalize | escape }}</a>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+<header>
+  {% if section.settings.show_bar %}
+    <div class="notice" aria-label="Store announcements" aria-live="polite">
+      <button type="button" class="icon-hit" data-step="-1" aria-label="Previous announcement" hidden>{% render 'onu-symbol', icon: 'prev' %}</button>
+      <a href="{{ section.settings.first_url | default: new_url }}">{{ section.settings.first | escape }}</a>
+      {% if section.settings.second != blank %}<a href="{{ section.settings.second_url | default: training_url }}" hidden>{{ section.settings.second | escape }}</a>{% endif %}
+      {% if section.settings.third != blank %}<a href="{{ section.settings.third_url | default: size_url }}" hidden>{{ section.settings.third | escape }}</a>{% endif %}
+      <button type="button" class="icon-hit" data-step="1" aria-label="Next announcement" hidden>{% render 'onu-symbol', icon: 'next' %}</button>
+    </div>
+  {% endif %}
+  <div class="nav-holder">
+    <div class="mast">
+      <a class="brand" href="{{ routes.root_url }}{% if template.suffix == 'lookbook' %}?view=lookbook{% endif %}" aria-label="{{ shop.name | escape }} home">
+        {% if brand != blank %}
+          {{ brand | image_url: width: 520 | image_tag: widths: '180, 280, 400, 520', sizes: '180px', loading: 'eager', alt: shop.name }}
+        {% else %}{{ shop.name | escape }}{% endif %}
+      </a>
+      <nav class="navlinks" aria-label="Shop">{{ links }}</nav>
+      <div class="utilities">
+        <span class="market">
+          {{ localization.country | image_url: width: 40 | image_tag: alt: localization.country.name, loading: 'eager' }}
+          {{ cart.currency.iso_code }} {{ cart.currency.symbol }}
+        </span>
+        {% if shop.customer_accounts_enabled %}
+          <a class="icon-hit desktop-account" href="{{ routes.account_url }}" aria-label="My account">{% render 'onu-symbol', icon: 'account' %}</a>
+        {% endif %}
+        <details>
+          <summary class="icon-hit" aria-label="Search">
+            <span class="when-shut">{% render 'onu-symbol', icon: 'search' %}</span>
+            <span class="when-open">{% render 'onu-symbol', icon: 'close' %}</span>
+          </summary>
+          <div class="panel">
+            <form action="{{ routes.search_url }}" method="get" class="searchbox" role="search">
+              <input type="hidden" name="type" value="product">
+              <input type="search" placeholder="Search the shop" name="q" aria-label="Search products" required>
+              <button type="submit" class="icon-hit" aria-label="Submit search">{% render 'onu-symbol', icon: 'next' %}</button>
+            </form>
+          </div>
+        </details>
+        <a class="icon-hit" href="{{ routes.cart_url }}" aria-label="Shopping bag, {{ cart.item_count }} items">
+          {% render 'onu-symbol', icon: 'bag' %}
+          {% if cart.item_count > 0 %}<span class="qty">{{ cart.item_count }}</span>{% endif %}
+        </a>
+        <details class="mobile-menu">
+          <summary class="icon-hit" aria-label="Menu">
+            <span class="when-shut">{% render 'onu-symbol', icon: 'menu' %}</span>
+            <span class="when-open">{% render 'onu-symbol', icon: 'close' %}</span>
+          </summary>
+          <nav class="panel" aria-label="Mobile navigation">
+            {{ links }}
+            {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">My account</a>{% endif %}
+          </nav>
+        </details>
+      </div>
+    </div>
+  </div>
+</header>
+{% schema %}
+{
+  "name": "Lookbook header",
+  "settings": [
+    {"type":"image_picker","id":"logo","label":"Logo override"},
+    {"type":"font_picker","id":"typeface","label":"Homepage typeface","default":"dm_sans_n4"},
+    {"type":"link_list","id":"menu","label":"Navigation with shop submenu","default":"main-menu"},
+    {"type":"text","id":"shop_label","label":"All collections link","default":"Shop All"},
+    {"type":"checkbox","id":"show_bar","label":"Show announcements","default":true},
+    {"type":"text","id":"first","label":"First announcement","default":"Just in at Onesie Nation. Shop new arrivals"},
+    {"type":"url","id":"first_url","label":"First link"},
+    {"type":"text","id":"second","label":"Second announcement","default":"Discover the Pilates Essentials collection"},
+    {"type":"url","id":"second_url","label":"Second link"},
+    {"type":"text","id":"third","label":"Third announcement","default":"Find your fit with our size guide"},
+    {"type":"url","id":"third_url","label":"Third link"}
+  ]
+}
+{% endschema %}

@@ -1,0 +1,19 @@
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+  {% case icon %}
+    {% when 'bag' %}
+      <path d="M4.6 5.5h14.8L21 21H3L4.6 5.5Z"/><path d="M8.2 8.2a3.8 3.8 0 0 0 7.6 0"/>
+    {% when 'search' %}
+      <circle cx="10.5" cy="10.5" r="7.7"/><path d="m16 16 5.5 5.5"/>
+    {% when 'account' %}
+      <circle cx="12" cy="7" r="4.3"/><path d="M2.8 21c.4-4 4.5-6.6 9.2-6.6s8.8 2.6 9.2 6.6"/>
+    {% when 'prev' %}<path d="M20 12H4m7-7-7 7 7 7"/>
+    {% when 'next' %}<path d="M4 12h16m-7-7 7 7-7 7"/>
+    {% when 'menu' %}<path d="M2 6h20M2 12h20M2 18h20"/>
+    {% when 'close' %}<path d="m5 5 14 14M5 19 19 5"/>
+    {% when 'size' %}<path d="m2 16 14-14 6 6-14 14zM6 12l3 3m0-6 2 2m1-5 3 3m0-6 2 2"/>
+    {% when 'delivery' %}
+      <path d="M3 17H1.5V5H15v12H8m7-10h4l3.5 5v5H21M15 12h7m-7 5h1"/><circle cx="5.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/>
+    {% when 'questions' %}<path d="M2.5 3h19v14h-8L8 22v-5H2.5zM9.5 8a2.5 2.4 0 1 1 4 1.9Q12 11 12 11.8m0 2.2h.01"/>
+    {% when 'mail' %}<rect x="2" y="5" width="20" height="14" rx="1"/><path d="m2 6 10 8L22 6"/>
+  {% endcase %}
+</svg>

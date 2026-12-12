@@ -1,0 +1,56 @@
+<footer class="end">
+  <div class="end-grid">
+    <div class="signup">
+      <h2>{{ section.settings.title | escape }}</h2>
+      <p>{{ section.settings.caption | escape }}</p>
+      {% form 'customer', id: 'OnuNewsletter' %}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        {% if form.posted_successfully? %}
+          <p role="status">{{ section.settings.thanks | escape }}</p>
+        {% else %}
+          <div class="end-form">
+            <label class="sr" for="OnuEmail">Email address</label>
+            <input type="email" name="contact[email]" value="{{ form.email | escape }}" id="OnuEmail" placeholder="Email address" autocomplete="email" required>
+            <button type="submit">{{ section.settings.cta | escape }}</button>
+          </div>
+          {% if form.errors %}<div role="alert">{{ form.errors | default_errors }}</div>{% endif %}
+        {% endif %}
+      {% endform %}
+    </div>
+    <nav aria-label="{{ section.settings.link_title | escape }}" class="footer-links">
+      <h2>{{ section.settings.link_title | escape }}</h2>
+      {% for link in section.settings.menu.links %}
+        <a href="{{ link.url }}">{{ link.title | escape }}</a>
+      {% endfor %}
+    </nav>
+    <div class="footer-links">
+      <h2>{{ section.settings.social_title | escape }}</h2>
+      {% if settings.social_instagram_link != blank %}<a href="{{ settings.social_instagram_link | escape }}">Instagram</a>{% endif %}
+      {% if settings.social_facebook_link != blank %}<a href="{{ settings.social_facebook_link | escape }}">Facebook</a>{% endif %}
+      {% if shop.customer_accounts_enabled %}<a href="{{ routes.account_url }}">My account</a>{% endif %}
+    </div>
+  </div>
+  <div class="legal">
+    <span>{{ localization.country.name | escape }} ({{ cart.currency.iso_code }} {{ cart.currency.symbol }})</span>
+    <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</span>
+    <ul aria-label="Payment methods">
+      {% for type in shop.enabled_payment_types %}
+        <li>{{ type | payment_type_svg_tag }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</footer>
+{% schema %}
+{
+  "name":"Lookbook footer",
+  "settings":[
+    {"type":"text","id":"title","label":"Newsletter heading","default":"Stay in the loop."},
+    {"type":"text","id":"caption","label":"Invitation","default":"Get new drops, restock updates and invites to Onesie Nation events."},
+    {"type":"text","id":"cta","label":"Button","default":"Subscribe"},
+    {"type":"text","id":"thanks","label":"Signup confirmation","default":"Thanks for signing up!"},
+    {"type":"text","id":"link_title","label":"Menu heading","default":"Customer care"},
+    {"type":"link_list","id":"menu","label":"Menu","default":"footer"},
+    {"type":"text","id":"social_title","label":"Social links heading","default":"Onesie Nation USA"}
+  ]
+}
+{% endschema %}

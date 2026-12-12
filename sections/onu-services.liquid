@@ -1,0 +1,30 @@
+<nav class="assistance" aria-label="{{ section.settings.title | escape }}">
+  {% for block in section.blocks %}
+    {% if block.settings.page != blank %}
+      <a href="{{ block.settings.page.url }}" {{ block.shopify_attributes }}>
+        {% render 'onu-symbol', icon: block.settings.icon %}
+        <strong>{{ block.settings.title | default: block.settings.page.title | escape }}</strong>
+        {{ block.settings.caption | escape }}
+      </a>
+    {% endif %}
+  {% endfor %}
+</nav>
+{% schema %}
+{
+  "name": "Shopping help",
+  "settings":[{"type":"text","id":"title","label":"Accessible label","default":"Shopping help"}],
+  "max_blocks":4,
+  "blocks":[
+    {"type":"service","name":"Page link","settings":[
+      {"type":"select","id":"icon","label":"Icon","default":"questions","options":[
+        {"value":"questions","label":"Question"},
+        {"value":"delivery","label":"Delivery"},
+        {"value":"size","label":"Measurement"},
+        {"value":"mail","label":"Envelope"}]},
+      {"type":"page","id":"page","label":"Destination"},
+      {"type":"text","id":"title","label":"Title"},
+      {"type":"text","id":"caption","label":"Caption"}
+    ]}
+  ]
+}
+{% endschema %}
