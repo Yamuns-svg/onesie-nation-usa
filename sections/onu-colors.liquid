@@ -1,4 +1,5 @@
-<div class="chapter"><h2>Shop by color</h2><span>pick your favorite ♡</span></div>
+<div class="chapter color-title"><h2>Shop by color</h2><span>pick your favorite ♡</span></div>
+<div class="all-row"><a href="{{ routes.all_products_collection_url }}">Shop All <span aria-hidden="true">↗</span></a></div>
 {% assign moments = 'onu-espresso-martinis-and-mats-02.jpg|onu-onesienation-43.jpg|onu-pilates-and-pastels-21.jpg|onu-pumpkin-pilates-and-prosecco-01.jpg' | split: '|' %}
 <section class="colors" aria-label="{{ section.settings.title | escape }}">
   {% for block in section.blocks %}
@@ -10,7 +11,7 @@
       <a href="{{ item.url }}" class="color-tile{% if block.settings.mockup != blank %} mockup{% endif %}" style="--crop: {{ block.settings.crop }}%" {{ block.shopify_attributes }}>
         {% assign mockup = block.settings.mockup %}
         {% if mockup != blank %}
-          <img class="cover flat" width="1122" height="1402" src="{{ mockup | asset_url }}" loading="lazy" alt="">
+          <img class="cover flat" width="1122" height="1402" src="{{ mockup | asset_url }}" loading="lazy" alt="" data-backup="{{ item.featured_image | image_url: width: 640 }}">
         {% elsif shot != blank %}
           {{ shot | image_url: width: 1100 | image_tag: class: 'cover', sizes: '(max-width: 749px) 50vw, 25vw', widths: '240, 360, 480, 640, 800, 1100', alt: '', loading: 'lazy' }}
         {% endif %}
@@ -32,10 +33,96 @@
     {% endif %}
   {% endfor %}
 </section>
-<a class="muse-edit" href="{{ all_products['golden-hour'].url | default: routes.all_products_collection_url }}">
-  <img src="{{ 'onu-muse-square.webp' | asset_url }}" width="1024" height="1024" loading="lazy" alt="Shop Autumn Muse">
-  <img src="{{ 'onu-muse-insert.webp' | asset_url }}" width="1024" height="1024" loading="lazy" alt="">
-</a>
+<section class="outfits" aria-label="Shop the looks">
+  <div class="outfit-head">
+    <h2>Shop the looks</h2>
+    <div class="outfit-nav">
+      <button type="button" aria-label="Previous look" data-dir="-1">{% render 'onu-symbol', icon: 'prev' %}</button>
+      <button type="button" aria-label="Next look" data-dir="1">{% render 'onu-symbol', icon: 'next' %}</button>
+    </div>
+  </div>
+  <div class="outfit-strip">
+    {% for block in section.blocks reversed %}
+      {% liquid
+        assign item = block.settings.product
+        assign shot = block.settings.photo | default: item.featured_image
+        case item.handle
+          when 'the-espresso-collection'
+            assign shot = images['onu-espresso-martinis-and-mats-42.jpg'] | default: shot
+          when 'untitled-feb6_18-12'
+            assign shot = images['onu-pilates-and-pastels-21.jpg'] | default: shot
+          when 'citrus-glow-collection'
+            assign shot = images['onu-onesienation-35.jpg'] | default: shot
+        endcase
+      %}
+      {% if item != blank %}
+        <a class="outfit" href="{{ item.url }}">
+          {{ shot | image_url: width: 1500 | image_tag: class: 'outfit-photo', widths: '400, 650, 900, 1200, 1500', sizes: '(max-width: 749px) 88vw, 45vw', loading: 'lazy', alt: '' }}
+          <div class="outfit-info">
+            {% if block.settings.mockup != blank %}
+              <img class="outfit-mini" src="{{ block.settings.mockup | asset_url }}" width="112" height="140" loading="lazy" alt="" data-backup="{{ item.featured_image | image_url: width: 640 }}">
+            {% endif %}
+            <div><h3>{{ block.settings.title | default: item.title | escape }}</h3>
+              {% if item.price_varies %}From {% endif %}{{ item.price_min | money_without_trailing_zeros }}
+            </div>
+            <span>{% if item.available %}Shop look{% else %}Sold out{% endif %} ↗</span>
+          </div>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+<style>
+.onu .color-title{padding-bottom:16px}
+.onu .all-row{text-align:center;background:var(--paper);padding-bottom:22px}
+.onu .all-row a{display:inline-flex;align-items:center;gap:22px;padding:12px 32px;color:var(--paper);background:var(--ink);box-shadow:3px 3px var(--aqua);font-weight:600}
+.onu .all-row a:hover,.onu .outfit:hover .outfit-info span{background:#85234e}
+.onu .outfits{background:#f9dfe9;padding:32px 5vw 4vw}
+.onu .outfit-head,.onu .outfit-nav,.onu .outfit-info{display:flex;align-items:center;gap:12px}
+.onu .outfit-head{justify-content:space-between;margin-bottom:20px}
+.onu .outfit-head h2{font:700 clamp(34px,4.6vw,88px)/1.1 var(--pen);color:#862352;transform:rotate(-3deg)}
+.onu .outfit-nav button{display:grid;place-items:center;width:44px;height:44px;border:1px solid;border-radius:50%}
+.onu .outfit-nav button:hover{background:var(--paper)}
+.onu .outfit-strip{display:flex;gap:2vw;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.onu .outfit{flex:0 0 44vw;min-width:0;scroll-snap-align:start;background:var(--paper);outline-offset:-4px}
+.onu .outfit .outfit-photo{width:100%;height:auto;aspect-ratio:1/1.22;object-fit:cover;object-position:50% 35%}
+.onu .outfit-info{padding:12px 4%;font-size:15px}
+.onu .outfit-info .outfit-mini{width:15%;aspect-ratio:4/5;object-fit:contain;mix-blend-mode:multiply}
+.onu .outfit-info h3{font:400 clamp(17px,1.8vw,36px)/1.1 var(--team);letter-spacing:-.04em;margin-bottom:5px}
+.onu .outfit-info span{margin-left:auto;white-space:nowrap;background:var(--ink);color:white;padding:12px 16px;font-weight:600;font-size:14px}
+@media(max-width:749px){
+.onu .color-title{padding-bottom:50px}
+.onu .outfits{padding:24px 0 28px 4vw}
+.onu .outfit-head{padding-right:4vw}
+.onu .outfit-strip{gap:3vw;padding-right:4vw}
+.onu .outfit{flex-basis:85vw}
+.onu .outfit-info{font-size:13px;gap:8px;padding:12px 3%}
+.onu .outfit-info span{font-size:12px;padding:13px 8px}
+.onu .outfit-info h3{font-size:16px}
+}
+</style>
+<script>
+(() => {
+  const panel = document.currentScript.closest('.shopify-section');
+  panel.querySelectorAll('img[data-backup]').forEach(image => {
+    const fallback = () => {
+      if (image.dataset.backup) image.src = image.dataset.backup;
+      delete image.dataset.backup;
+    };
+    if (image.complete && !image.naturalWidth) fallback();
+    else image.addEventListener('error', fallback, {once:true});
+  });
+  const strip = panel.querySelector('.outfit-strip');
+  panel.querySelector('.outfit-nav').addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || strip.children.length < 2) return;
+    const step = strip.children[1].offsetLeft - strip.children[0].offsetLeft;
+    const end = strip.scrollWidth - strip.clientWidth;
+    const next = Math.round(strip.scrollLeft / step) * step + Number(button.dataset.dir) * step;
+    strip.scrollTo({left: next < 0 ? end : next > end + step / 2 ? 0 : Math.min(end, next), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
+})();
+</script>
 {% schema %}
 {
   "name": "Shop the colors",
