@@ -8,8 +8,8 @@ $m = $.noConflict(true);
 {% include 'booster-seo' %}
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#490e25">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1.0,user-scalable=0">
+  <meta name="theme-color" content="{{ settings.color_primary }}">
   <link rel="canonical" href="{{ canonical_url }}">
 
   {% if settings.favicon != blank %}
@@ -37,10 +37,7 @@ $m = $.noConflict(true);
   {% include 'social-meta-tags' %}
 
   {{ 'theme.scss.css' | asset_url | stylesheet_tag }}
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;1,500&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap">
-  {{ 'onu-studio.css' | asset_url | stylesheet_tag }}
-  <script src="{{ 'onu-studio.js' | asset_url }}" defer></script>
+  {{ 'fonts.js' | asset_url | script_tag }}
 
   <script>
     document.documentElement.className = document.documentElement.className.replace('no-js', 'js');
@@ -76,9 +73,7 @@ $m = $.noConflict(true);
   <script src="//ajax.googleapis.com/ajax/libs/jquery/2.2.3/jquery.min.js"></script>
   {{ 'api.jquery.js' | shopify_asset_url | script_tag }}
 
-  {% if template contains 'contact' and settings.google_map_api_key != blank %}
-    <script src="https://maps.googleapis.com/maps/api/js?key={{ settings.google_map_api_key | escape }}" defer></script>
-  {% endif %}
+  <script src="//maps.googleapis.com/maps/api/js?key={{- settings.google_map_api_key -}}"></script>
 
   <!--[if (gt IE 9)|!(IE)]><!--><script src="{{ 'vendor.js' | asset_url }}" defer="defer"></script><!--<![endif]-->
   <!--[if lt IE 9]><script src="{{ 'vendor.js' | asset_url }}"></script><![endif]-->
@@ -89,20 +84,21 @@ $m = $.noConflict(true);
   {{ content_for_header }}
 </head>
 
-<body id="{{ page_title | handle }}" class="on-store template-{{ template.name | handle }}{% if template.suffix == 'club' or template.suffix == 'join-the-nation' %} on-member{% endif %}">
+<body id="{{ page_title | handle }}" class="template-{{ template.name | handle }}">
 
   <a class="in-page-link visually-hidden skip-link" href="#MainContent">{{ 'general.accessibility.skip_to_content' | t }}</a>
 
   <header>
-  {% section 'onu-header' %}
+  {% section 'header' %}
   </header>
 
-  <main role="main" id="MainContent" class="main-content" tabindex="-1">
+  <main role="main" id="MainContent" class="main-content">
     {{ content_for_layout }}{% include 'vnavs' %}
   </main>
 
   <footer>
-  {% section 'onu-footer' %}
+  {% section 'footer' %}
+  {% section 'copyright' %}
   </footer>
 
   <div class="alert-container js-alert-container"></div>
@@ -114,7 +110,11 @@ $m = $.noConflict(true);
 
   {%- include 'newsletter-popup' -%}
   {%- include 'cookies-law' -%}
-  {% if settings.back_to_top %}<a class="on-back" href="#MainContent" aria-label="Back to content">↑</a>{% endif %}
+  {%- if settings.back_to_top -%}
+    <a id="js-back-to-top" class="back-to-top">
+      {% include 'icon-ios-arrow-up' %}
+    </a>
+  {%- endif -%}
 
   {% include 'currencies' %}
 
@@ -128,7 +128,7 @@ $m = $.noConflict(true);
   {% comment %} <!-- QuadPay: Modern Browsers --> {% endcomment %} 
   <script async src="https://widgets.quadpay.com/quadpay-widget-2.2.6.js" type="application/javascript"></script>
 
-
+{% include 'gtranslate', float: 'yes' %}
 
 {% if template != "cart" %} {% assign pageurl = content_for_header| split:'"pageurl":"' | last | split:'"' | first %}
 {% assign Shopdomain = pageurl | split : "\/" | first %}

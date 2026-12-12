@@ -3,16 +3,16 @@
   <div class="cookies-law__inner">
     <div class="cookies-law__text">{{ settings.cookies_law_text }}</div>
     <div class="cookies-law__buttons">
-      <button
-        type="button"
+      <a
+        href="javascript:;"
         class="cookies-law__button cookies-law__button--accept"
         >
         {{ 'cookies_law.accept' | t }}
-      </button>
-      {%- if settings.cookies_law_info and shop.privacy_policy.url != blank -%}
+      </a>
+      {%- if settings.cookies_law_info and settings.cookies_law_info_link != blank -%}
         <a
-          href="{{ shop.privacy_policy.url }}"
-          class="cookies-law__button"
+          href="{{ settings.cookies_law_info_link }}"
+          class="cookies-law__button cookies-law__button--accept"
           >
           {{ 'cookies_law.more' | t }}
         </a>
