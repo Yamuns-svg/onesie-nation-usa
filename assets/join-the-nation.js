@@ -8,6 +8,12 @@
 
   function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
+  var result = root.querySelector('.onu-form__done, .onu-form__errors');
+  if (result) result.focus();
+  root.addEventListener('focusin',function(event){
+    var panel = event.target.closest('[data-reveal]');
+    if (panel) panel.classList.add('is-in');
+  });
   /* Scroll reveals */
   if (hasIO && !reduce) {
     root.classList.add('onu-js');
@@ -15,7 +21,7 @@
       entries.forEach(function (e) {
         if (e.isIntersecting) { e.target.classList.add('is-in'); revealIO.unobserve(e.target); }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.01, rootMargin: '0px 0px -6% 0px' });
     root.querySelectorAll('[data-reveal]').forEach(function (el) { revealIO.observe(el); });
   }
 
@@ -52,21 +58,6 @@
         stage.classList.remove('is-active');
         clearTilt();
       });
-    } else {
-      /* Touch screens: the card sways on its own while it is on screen */
-      var running = false, t0 = 0, raf = null;
-      var loop = function (t) {
-        if (!running) return;
-        if (!t0) t0 = t;
-        var s = (t - t0) / 1000;
-        setTilt(0.5 + 0.32 * Math.sin(s * 0.9), 0.5 + 0.22 * Math.cos(s * 0.7));
-        raf = requestAnimationFrame(loop);
-      };
-      var start = function () { if (running) return; running = true; stage.classList.add('is-auto'); raf = requestAnimationFrame(loop); };
-      var stop = function () { running = false; if (raf) cancelAnimationFrame(raf); };
-      if (hasIO) {
-        new IntersectionObserver(function (entries) { entries[0].isIntersecting ? start() : stop(); }).observe(stage);
-      } else { start(); }
     }
   }
 
@@ -79,6 +70,7 @@
       stage.classList.add('is-flipping');
       stage.classList.toggle('is-flipped', on);
       flipCard.setAttribute('aria-pressed', on ? 'true' : 'false');
+      flipCard.setAttribute('aria-label', on ? 'Flip membership card. ' + Array.from(flipCard.querySelectorAll('li')).map(function(li){return li.textContent;}).join('. ') : 'Flip membership card');
       clearTimeout(flipTimer);
       flipTimer = setTimeout(function () { stage.classList.remove('is-flipping'); }, 900);
     };
@@ -118,7 +110,7 @@
       el.classList.toggle('onu-foil', !!num);
     });
     root.querySelectorAll('[data-card-no-text]').forEach(function (el) {
-      el.textContent = num || 'any open';
+      el.textContent = num ? 'No. ' + num + ' of ' + root.dataset.total : (el.closest('.onu-dock') ? 'Membership' : 'Any open number');
       var box = el.closest('.onu-dock__no');
       if (box && num) { box.classList.remove('is-bump'); void box.offsetWidth; box.classList.add('is-bump'); }
     });
@@ -137,7 +129,9 @@
   var applyEl = root.querySelector('#onu-apply');
   if (dock && heroEl && hasIO) {
     var pastHero = false, atApply = false;
-    var sync = function () { dock.classList.toggle('is-on', pastHero && !atApply); };
+    var sync = function () { var show = pastHero && !atApply && !root.querySelector('.onu-form__done');
+      dock.toggleAttribute('inert', !show);
+      dock.classList.toggle('is-on', show); };
     new IntersectionObserver(function (entries) {
       pastHero = !entries[0].isIntersecting && entries[0].boundingClientRect.top < 0;
       sync();
@@ -180,10 +174,21 @@
     var grid = gal.querySelector('[data-gallery-grid]');
     var items = gal.querySelectorAll('.onu-moment');
     var more = gal.querySelector('[data-gallery-more]');
+    var picker;
+    if (chips.length) {
+      picker = document.createElement('select');
+      picker.className = 'onu-event-picker';
+      picker.setAttribute('aria-label','Filter photos by event');
+      picker.setAttribute('aria-controls','onu-gallery-grid');
+      chips.forEach(function(chip) { picker.add(new Option(chip.textContent.trim(),chip.dataset.filter)); });
+      picker.addEventListener('change',function(){ chips[picker.selectedIndex].click(); });
+      chips[0].parentNode.before(picker);
+    }
     var pop = function (it) { it.classList.remove('is-pop'); if (!reduce) { void it.offsetWidth; it.classList.add('is-pop', 'is-in'); } else { it.classList.add('is-in'); } };
     chips.forEach(function (chip) {
       chip.addEventListener('click', function () {
         var f = chip.getAttribute('data-filter');
+        if (picker) picker.value = f;
         chips.forEach(function (c) {
           var on = c === chip;
           c.classList.toggle('is-on', on);
@@ -191,6 +196,11 @@
         });
         if (grid) grid.classList.toggle('is-filtered', f !== 'all');
         if (more) more.hidden = f !== 'all';
+        var status = gal.querySelector('[data-gallery-status]');
+        if (status) {
+          var count = Array.from(items).filter(function(it){return f === 'all' || it.dataset.event === f;}).length;
+          status.textContent = chip.textContent.trim() + ', ' + count + (count === 1 ? ' photo' : ' photos');
+        }
         items.forEach(function (it) {
           var show = f === 'all' || it.getAttribute('data-event') === f;
           it.classList.toggle('is-hidden', !show);

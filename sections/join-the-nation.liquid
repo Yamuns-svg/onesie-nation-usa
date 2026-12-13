@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..700&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap">
 {{ 'join-the-nation.css' | asset_url | stylesheet_tag }}
+{{ 'onu-membership.css' | asset_url | stylesheet_tag }}
 <script src="{{ 'join-the-nation.js' | asset_url }}" defer></script>
 
 {%- liquid
@@ -83,7 +84,7 @@
           <span>Members<br>only<br>club</span>
         </div>
         <div class="onu-card-float">
-          <div class="onu-card" role="button" tabindex="0" aria-label="Membership card. Press to flip it over." aria-pressed="false" data-card>
+          <div class="onu-card" role="button" tabindex="0" aria-label="Flip membership card" aria-pressed="false" data-card>
             <div class="onu-card__face onu-card__face--front">
               <div class="onu-card__frame"></div>
               <div class="onu-card__top">
@@ -119,7 +120,7 @@
           </div>
         </div>
         <div class="onu-card-shadow" aria-hidden="true"></div>
-        <p class="onu-card-hint" aria-hidden="true"><span class="onu-card-hint__fine">Move over the card &middot; click to flip it</span><span class="onu-card-hint__touch">Tap the card to flip it</span></p>
+        <p class="onu-card-hint" aria-hidden="true"><span class="onu-card-hint__fine">Click or press Enter to flip the card</span><span class="onu-card-hint__touch">Tap the card to flip it</span></p>
       </div>
     </div>
   </section>
@@ -275,18 +276,18 @@
   </section>
 
   {%- comment -%} Past events carousel {%- endcomment -%}
-  <section class="onu-looks onu-light" data-carousel aria-labelledby="onu-looks-title">
+  <section class="onu-looks onu-light" id="onu-past-events" data-carousel aria-labelledby="onu-looks-title">
     <div class="onu-wrap onu-looks__head">
       <div data-reveal>
         <p class="onu-kicker onu-kicker--dark">Our events</p>
         <h2 id="onu-looks-title" class="onu-display onu-h2">{{ section.settings.looks_title | escape }}</h2>
       </div>
       <div class="onu-arrows">
-        <button type="button" class="onu-arrow" data-prev aria-label="Previous events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        <button type="button" class="onu-arrow" data-next aria-label="Next events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="onu-arrow" data-prev aria-controls="onu-event-list" aria-label="Previous events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="onu-arrow" data-next aria-controls="onu-event-list" aria-label="Next events"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
     </div>
-    <ul class="onu-looks__track" data-track role="list" tabindex="0" aria-label="Past events, scroll for more">
+    <ul class="onu-looks__track" id="onu-event-list" data-track role="list" tabindex="0" aria-label="Past events, scroll for more">
       {%- assign look_no = 0 -%}
       {%- for block in section.blocks -%}
         {%- if block.type == 'event' -%}
@@ -334,6 +335,7 @@
             {%- endfor -%}
           </div>
         {%- endif -%}
+        <p class="onu-sr" role="status" data-gallery-status></p>
         <ul class="onu-gallery__grid{% if moment_count > 8 %} is-collapsed{% endif %}" id="onu-gallery-grid" role="list" data-gallery-grid>
           {%- assign m = 0 -%}
           {%- for block in section.blocks -%}
@@ -388,7 +390,7 @@
   </section>
 
   {%- comment -%} Membership request: pick a number, then send the request (Shopify contact form: arrives like a Contact Us message) {%- endcomment -%}
-  <section class="onu-apply onu-grain" id="onu-apply" aria-labelledby="onu-apply-title">
+  <section class="onu-apply onu-grain" id="onu-apply" tabindex="-1" aria-labelledby="onu-apply-title">
     <div class="onu-wrap onu-apply__grid">
       <div class="onu-apply__aside" data-reveal>
         <p class="onu-kicker">Membership request</p>
@@ -396,7 +398,7 @@
         <p class="onu-apply__text">{{ section.settings.roster_text | escape }}</p>
         <div class="onu-ticket">
           <div class="onu-ticket__row"><span>Membership</span><strong>The Nation</strong></div>
-          <div class="onu-ticket__row"><span>Your number</span><strong>N&ordm; <span data-card-no-text>any open</span> of {{ total }}</strong></div>
+          <div class="onu-ticket__row" aria-live="polite" aria-atomic="true"><span>Your number</span><strong><span data-card-no-text>Any open number</span></strong></div>
           <div class="onu-ticket__row"><span>Price</span><strong>{{ section.settings.price | escape }}</strong></div>
           <div class="onu-ticket__row onu-ticket__row--founding" data-founding-row hidden><span>Founding member</span><strong>One of the first {{ founding }}</strong></div>
           <div class="onu-ticket__perf" aria-hidden="true"></div>
@@ -406,13 +408,13 @@
       <div class="onu-apply__panel" data-reveal style="--d:1">
         {%- form 'contact', id: 'onu-apply-form', class: 'onu-form' -%}
           {%- if form.posted_successfully? -%}
-            <div class="onu-form__done" role="status">
+            <div class="onu-form__done" tabindex="-1" role="status">
               <span class="onu-form__seal">ONU</span>
               <h3 class="onu-display">Your request is in.</h3>
               <p>We'll message you to confirm your number and welcome you to The Nation.</p>
             </div>
           {%- else -%}
-            {%- if form.errors -%}<div class="onu-form__errors" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
+            {%- if form.errors -%}<div class="onu-form__errors" tabindex="-1" role="alert">{{ form.errors | default_errors }}</div>{%- endif -%}
             <input type="hidden" name="contact[Request]" value="Join The Nation membership">
 
             <fieldset class="onu-pick">
@@ -441,25 +443,26 @@
 
             <fieldset class="onu-details">
               <legend class="onu-pick__legend"><span class="onu-pick__step" aria-hidden="true">2</span>Your details</legend>
+              <p class="onu-required">Only your name and email are required.</p>
               <div class="onu-form__grid">
                 <div class="onu-field">
                   <label for="onu-f-name">Full name</label>
-                  <input id="onu-f-name" type="text" name="contact[name]" autocomplete="name" required aria-required="true">
+                  <input id="onu-f-name" type="text" name="contact[name]" value="{{ form.name | escape }}" autocomplete="name" required aria-required="true">
                 </div>
                 <div class="onu-field">
                   <label for="onu-f-email">Email</label>
-                  <input id="onu-f-email" type="email" name="contact[email]" autocomplete="email" required aria-required="true">
+                  <input id="onu-f-email" type="email" autocapitalize="none" spellcheck="false" name="contact[email]" value="{{ form.email | escape }}" autocomplete="email" required aria-required="true">
                 </div>
                 <div class="onu-field">
                   <label for="onu-f-phone">Phone <em>(optional)</em></label>
-                  <input id="onu-f-phone" type="tel" name="contact[phone]" autocomplete="tel">
+                  <input id="onu-f-phone" type="tel" name="contact[phone]" value="{{ form.phone | escape }}" autocomplete="tel">
                 </div>
                 <div class="onu-field">
                   <label for="onu-f-ig">Instagram <em>(optional)</em></label>
                   <input id="onu-f-ig" type="text" name="contact[Instagram]" placeholder="@yourname">
                 </div>
                 <div class="onu-field">
-                  <label for="onu-f-size">Size for your fit</label>
+                  <label for="onu-f-size">Size for your fit <em>(optional)</em></label>
                   <select id="onu-f-size" name="contact[Size]">
                     <option value="">Choose a size</option>
                     <option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>2X</option><option>3X</option>
@@ -474,7 +477,7 @@
                 </div>
                 <div class="onu-field onu-field--full">
                   <label for="onu-f-why">Why do you want in? <em>(optional)</em></label>
-                  <textarea id="onu-f-why" name="contact[body]" rows="3"></textarea>
+                  <textarea id="onu-f-why" name="contact[body]" rows="3">{{ form.body | escape }}</textarea>
                 </div>
               </div>
             </fieldset>
@@ -487,7 +490,7 @@
   </section>
 
   {%- comment -%} Questions {%- endcomment -%}
-  <section class="onu-faq onu-light" aria-labelledby="onu-faq-title">
+  <section class="onu-faq onu-light" id="onu-questions" aria-labelledby="onu-faq-title">
     <div class="onu-wrap onu-faq__grid">
       <div class="onu-faq__intro" data-reveal>
         <p class="onu-kicker onu-kicker--dark">Before you request</p>
@@ -567,11 +570,11 @@
 
   {%- comment -%} Sticky request bar {%- endcomment -%}
   {%- if open > 0 -%}
-    <div class="onu-dock" data-dock>
+    <div class="onu-dock" data-dock inert>
       <div class="onu-dock__in">
         <span class="onu-dock__card" aria-hidden="true">ONU</span>
         <span class="onu-dock__info">
-          <span class="onu-dock__no">N&ordm; <b data-card-no-text>any open</b> of {{ total }}</span>
+          <span class="onu-dock__no"><b data-card-no-text>Membership</b></span>
           <span class="onu-dock__open"><span class="onu-pulse" aria-hidden="true"></span>{{ open }} memberships open</span>
         </span>
         <a class="onu-btn onu-btn--sm" href="{{ cta }}">{{ section.settings.cta_label | escape }}</a>
