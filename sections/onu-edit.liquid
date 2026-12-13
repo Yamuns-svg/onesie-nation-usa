@@ -1,23 +1,42 @@
-<div class="chapter"><h2>New arrivals</h2><span>just dropped ♡</span></div>
+{% liquid
+  assign rendezvous = all_products['untitled-oct5_12-10-48']
+  assign greens = rendezvous.variants | where: 'option1', 'Midnight Emerald'
+  assign emerald = greens | where: 'available', true | first
+  assign emerald = emerald | default: greens.first
+%}
+<div id="new-arrivals" class="chapter"><h2>New arrivals</h2><span>just dropped ♡</span></div>
 {%- assign featured = section.settings.collection -%}
 <section class="edit" aria-label="{{ section.settings.title | escape }}">
+  {% if emerald %}
+  <a class="emerald-portrait" href="{{ emerald.url }}">
+    <img width="1493" height="640" loading="lazy" src="{{ 'onu-emerald-evening.webp' | asset_url }}" alt="Rendezvous in Midnight Emerald, full-length robe with flared jumpsuit">
+    <div><small>THE RENDEZVOUS COLLECTION</small><h2>Midnight Emerald</h2><span class="line">Shop the set ↗</span></div>
+  </a>
+  {% else %}
   <a href="{{ featured.url | default: routes.all_products_collection_url }}" class="edit-main">
     {% if section.settings.photo %}
       {{ section.settings.photo | image_url: width: 1800 | image_tag: class: 'cover', sizes: '(max-width: 749px) 100vw, 50vw', widths: '480, 720, 900, 1080, 1440, 1800', loading: 'lazy', alt: '' }}
     {% endif %}
     <h2 class="outline">{{ section.settings.title | default: featured.title | escape }}</h2>
   </a>
+  {% endif %}
   <ul class="rail" aria-label="{{ featured.title | escape }}" tabindex="0">
     {% for block in section.blocks %}
       {% liquid
         assign item = block.settings.product
+        assign choice = item
+        if item.handle == rendezvous.handle and emerald
+          assign choice = emerald
+        endif
         assign index = block.settings.frame | minus: 1
         assign shot = block.settings.photo | default: item.images[index] | default: item.featured_image
       %}
       {% if item != blank %}
         <li {{ block.shopify_attributes }}>
-          <a href="{{ item.url }}" class="look">
-            {% if shot %}
+          <a href="{{ choice.url }}" class="look">
+            {% if choice == emerald %}
+              <div class="look-frame lace"><img width="512" height="512" loading="lazy" src="{{ 'onu-emerald-lace.webp' | asset_url }}" alt="Floral lace and ONU embroidery on the robe cuff"></div>
+            {% elsif shot %}
               <div class="look-frame">
                 {{ shot | image_url: width: 1300 | image_tag: widths: '360, 540, 720, 900, 1080, 1300', sizes: '(max-width: 749px) 65vw, 33vw', loading: 'lazy', alt: '' }}
               </div>
@@ -25,8 +44,8 @@
             <div class="outline">
               {{ block.settings.title | default: item.title | escape }}
               <span aria-hidden="true"> / </span>
-              {% if item.available %}
-                {% if item.price_varies %}From {% endif %}{{ item.price_min | money_without_trailing_zeros }}
+              {% if choice.available %}
+                {% if item.price_varies %}From {% endif %}{{ choice.price | default: item.price_min | money_without_trailing_zeros }}
               {% else %}
                 {{ 'products.product.sold_out' | t }}
               {% endif %}
@@ -37,6 +56,27 @@
     {% endfor %}
   </ul>
 </section>
+<div class="all-row"><a href="{{ featured.url | default: routes.all_products_collection_url }}">Shop new arrivals ↗</a></div>
+<style>
+.onu .emerald-portrait{display:block;position:sticky;top:0;color:#fff0d0;background:#082e26;text-align:center}
+.onu .emerald-portrait img{width:100%;height:min(64vw,80svh);object-fit:cover;object-position:71% center}
+.onu .emerald-portrait div{padding:20px 8px 24px}
+.onu .emerald-portrait small{letter-spacing:.24em;font-size:10px}
+.onu .emerald-portrait h2{font:italic clamp(36px,4.6vw,86px)/1.15 Georgia,serif;letter-spacing:-.055em;margin:4px 0 12px}
+.onu .edit .rail{background:#fff4eb;padding:3vw;gap:2vw}
+.onu .edit .look{width:78%}
+.onu .edit .look-frame{background:radial-gradient(ellipse,#fffaf5,#f6dcd9);aspect-ratio:1;mix-blend-mode:normal}
+.onu .edit .look-frame img{mix-blend-mode:multiply}
+.onu .edit li:nth-child(3) .look-frame{background:radial-gradient(ellipse,#fff,#dbedf6)}
+.onu .edit .look-frame.lace img{mix-blend-mode:normal;object-fit:cover}
+.onu .edit+.all-row{padding-block:28px}
+@media(max-width:749px){
+.onu .emerald-portrait{position:relative}
+.onu .emerald-portrait img{height:120vw}
+.onu .edit .rail{padding:24px 16px;gap:16px}
+.onu .edit .look{width:100%}
+}
+</style>
 {% schema %}
 {
   "name": "Split lookbook",

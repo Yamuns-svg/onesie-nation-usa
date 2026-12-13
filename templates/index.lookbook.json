@@ -91,14 +91,14 @@
           "settings": {
             "product": "untitled-oct5_12-10-48",
             "frame": 3,
-            "title": "Rendezvous"
+            "title": "Midnight Emerald"
           }
         }
       },
       "block_order": [
+        "rendezvous",
         "tracksuit",
-        "icy",
-        "rendezvous"
+        "icy"
       ],
       "settings": {
         "collection": "new-arrivals",

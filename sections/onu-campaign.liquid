@@ -14,6 +14,31 @@
     <h1><span class="sr">In Motion</span>{% render 'onu-motion' %}</h1>
     <span class="campaign-action line">Shop Pilates Essentials</span>
   </a>
+  {% liquid
+  assign rendezvous = all_products['untitled-oct5_12-10-48']
+  assign greens = rendezvous.variants | where: 'option1', 'Midnight Emerald'
+  assign emerald = greens | where: 'available', true | first
+  assign emerald = emerald | default: greens.first
+%}
+  {% if emerald %}
+    <a class="campaign-link midnight" hidden href="{{ emerald.url }}">
+      <picture><img class="cover" src="{{ 'onu-emerald-suite.webp' | asset_url }}" width="1493" height="640" alt="Midnight Emerald flared jumpsuit and lace-trimmed robe" loading="lazy"></picture>
+      <h2><small>THE RENDEZVOUS COLLECTION</small>Midnight<br>Emerald</h2>
+      <span class="campaign-action line">Shop Midnight Emerald</span>
+    </a>
+  {% endif %}
+  <style>
+    .onu .campaign .midnight{background:#062b24}
+    .onu .campaign .midnight picture{top:76px}
+    .onu .campaign .midnight img{object-position:68% top}
+    .onu .campaign .midnight h2{font:italic clamp(46px,7.6vw,148px)/.92 Georgia,serif;letter-spacing:-.06em;transform:translateY(-50%);color:#fff0d0}
+    .onu .midnight small{display:block;font:600 clamp(10px,1vw,18px)/1.4 var(--onu-type);letter-spacing:.2em;margin-bottom:1.5em}
+    @media(max-width:749px){
+      .onu .campaign .midnight h2{top:auto;bottom:110px;transform:none;font-size:13vw}
+      .onu .midnight small{margin-bottom:8px}
+      .onu .campaign .midnight:after{background:linear-gradient(#17090480,transparent 23%,transparent 46%,#0a1513bb 92%)}
+    }
+  </style>
   {% assign banners = 'muse-duo,espresso-banner,citrus-banner' | split: ',' %}
   {% assign handles = 'golden-hour,the-espresso-collection,citrus-glow-collection' | split: ',' %}
   {% assign names = 'Autumn Muse,Espresso,Citrus Glow' | split: ',' %}
@@ -30,7 +55,7 @@
   <div class="slide-tools" hidden>
     <button type="button" class="icon-hit" data-play aria-label="Pause slideshow">Ⅱ</button>
     <button type="button" data-slide="-1" class="icon-hit" aria-label="Previous slide">{% render 'onu-symbol', icon: 'prev' %}</button>
-    <span aria-live="polite" aria-atomic="true">1 / 4</span>
+    <span aria-live="polite" aria-atomic="true">1 / {% if emerald %}5{% else %}4{% endif %}</span>
     <button type="button" data-slide="1" class="icon-hit" aria-label="Next slide">{% render 'onu-symbol', icon: 'next' %}</button>
   </div>
 </div>
